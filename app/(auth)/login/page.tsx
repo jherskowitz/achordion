@@ -9,7 +9,46 @@ export const metadata: Metadata = {
   description: "Sign in to Achordion with your MusicBrainz account.",
 };
 
-export default function LoginPage() {
+/**
+ * Friendly copy for the Auth.js error codes that can land here (Auth.js
+ * routes failures to `pages.error` = /login as `?error=<code>`). The
+ * `Configuration` code is Auth.js's catch-all for a failed OAuth
+ * callback — for this deployed app that's almost always a transient
+ * problem reaching MusicBrainz's token endpoint (ECONNRESET / an HTML
+ * error page instead of JSON when MB is overloaded), not an actual
+ * server misconfiguration. We say so plainly instead of showing the
+ * scary default. The real error is always in the server logs for us.
+ */
+function describeAuthError(code: string): { title: string; body: string } {
+  switch (code) {
+    case "AccessDenied":
+      return {
+        title: "Sign-in wasn't authorized",
+        body: "Sign-in was cancelled, or Achordion wasn't granted access on MusicBrainz. Try again and approve access to continue.",
+      };
+    case "Verification":
+      return {
+        title: "This sign-in link expired",
+        body: "The sign-in link has expired or was already used. Start again below.",
+      };
+    case "Configuration":
+    case "OAuthCallbackError":
+    default:
+      return {
+        title: "Couldn't sign you in",
+        body: "We couldn't reach MusicBrainz to complete sign-in. This is usually a temporary problem on MusicBrainz's side — not your account. Please try again in a moment.",
+      };
+  }
+}
+
+export default async function LoginPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ error?: string }>;
+}) {
+  const { error } = await searchParams;
+  const authError = error ? describeAuthError(error) : null;
+
   async function continueWithMusicBrainz() {
     "use server";
     await signIn("musicbrainz", { redirectTo: "/me" });
@@ -21,6 +60,17 @@ export default function LoginPage() {
         <div className="mb-10 flex justify-center">
           <Wordmark />
         </div>
+        {authError && (
+          <div
+            role="alert"
+            className="border-destructive/30 bg-destructive/5 text-foreground mb-4 rounded-2xl border p-4"
+          >
+            <p className="text-sm font-semibold">{authError.title}</p>
+            <p className="text-muted-foreground mt-1 text-xs leading-5">
+              {authError.body}
+            </p>
+          </div>
+        )}
         <div className="border-border/60 bg-card/40 rounded-2xl border p-8">
           <h1 className="text-2xl font-semibold tracking-tight">Sign in</h1>
           <p className="text-muted-foreground mt-2 text-sm leading-6">
@@ -29,7 +79,7 @@ export default function LoginPage() {
           </p>
           <form action={continueWithMusicBrainz} className="mt-8">
             <Button type="submit" size="lg" className="w-full">
-              Continue with MusicBrainz
+              {authError ? "Try again with MusicBrainz" : "Continue with MusicBrainz"}
             </Button>
           </form>
         </div>

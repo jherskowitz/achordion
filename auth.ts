@@ -86,5 +86,13 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
   },
   pages: {
     signIn: "/login",
+    // Route Auth.js errors back to /login (as /login?error=<code>) so the
+    // user lands on a friendly, branded page with the retry button right
+    // there — instead of Auth.js's raw "There is a problem with the server
+    // configuration" default. The login page reads `?error` and explains
+    // it. The most common code here is `Configuration`, which for this
+    // deployed app is almost always a transient failure reaching
+    // MusicBrainz's OAuth endpoint (token exchange), NOT a real misconfig.
+    error: "/login",
   },
 });
