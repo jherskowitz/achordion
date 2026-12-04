@@ -4,9 +4,8 @@ import { STABLE_LB_USER, visit } from "./_helpers";
 /**
  * Rewound story smoke. The per-user recap at
  * `/user/<name>/rewound/<year>` is driven by ListenBrainz data, so
- * the happy-path test targets the LATEST valid year (the last
- * COMPLETE calendar year — computed the same way `rewoundYears()`
- * does, never hardcoded) for a stable LB user.
+ * the happy-path test targets the CURRENT calendar year (live
+ * `this_year` stats; computed, never hardcoded) for a stable LB user.
  *
  * Year validation lives entirely on the server: a non-numeric or
  * out-of-range year `notFound()`s before any upstream call, so those
@@ -18,9 +17,9 @@ import { STABLE_LB_USER, visit } from "./_helpers";
  * absence of any story slide, not the status code.
  */
 
-/** Newest valid Rewound year = last complete calendar year. */
+/** The only valid Rewound year is the current calendar year. */
 function latestValidRewoundYear(): number {
-  return new Date().getFullYear() - 1;
+  return new Date().getFullYear();
 }
 
 /** Assert a path renders Next's not-found UI and no Rewound story. */
@@ -77,9 +76,13 @@ test("rewound: a non-numeric year is not found", async ({ page }) => {
   await expectNotFoundPage(page, `/user/${STABLE_LB_USER}/rewound/abc`);
 });
 
+test("rewound: a past year is not found", async ({ page }) => {
+  await expectNotFoundPage(page, `/user/${STABLE_LB_USER}/rewound/1999`);
+});
+
 test("rewound: a far-future year is not found", async ({ page }) => {
-  // Current year + 50 is never a completed calendar year, so it's
-  // always outside the supported set regardless of when this runs.
+  // Current year + 50 is never the current year, so it's always
+  // outside the supported set regardless of when this runs.
   const futureYear = new Date().getFullYear() + 50;
   await expectNotFoundPage(page, `/user/${STABLE_LB_USER}/rewound/${futureYear}`);
 });

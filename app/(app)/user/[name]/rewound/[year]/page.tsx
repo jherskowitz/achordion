@@ -21,8 +21,8 @@ export async function generateMetadata({
 export default async function RewoundPage({ params }: PageProps) {
   const { name, year } = await params;
   const yearNum = Number(year);
-  // Only completed calendar years are valid (ListenBrainz publishes a
-  // recap after the year ends); anything else is a 404.
+  // Only the current (in-progress) calendar year is valid; anything
+  // else is a 404.
   if (!isValidRewoundYear(yearNum)) notFound();
 
   const data = await getRewound(name, yearNum);
