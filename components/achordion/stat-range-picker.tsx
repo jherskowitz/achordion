@@ -5,12 +5,20 @@ import { usePathname, useSearchParams } from "next/navigation";
 import { STAT_RANGE_LABELS, type StatRange } from "@/lib/types/stat-range";
 import { cn } from "@/lib/utils";
 
-// "this_year" (calendar year-to-date, "This year") sits alongside
-// "year" (rolling last 365 days, "Last year"). The full this_week /
-// this_month variants exist in STAT_RANGES too but aren't surfaced
-// here to keep the control compact; add them if the calendar set is
-// wanted everywhere.
-const VISIBLE: StatRange[] = ["week", "month", "this_year", "year", "all_time"];
+// Full calendar set: each "this_*" (calendar period-to-date, e.g.
+// "This year" = Jan 1 → now) paired with its rolling counterpart
+// ("year" = last 365 days, "Last year"), then all_time. Order matches
+// STAT_RANGES. Seven tabs is a lot, so the control wraps to multiple
+// rows on narrow viewports (flex-wrap on the container).
+const VISIBLE: StatRange[] = [
+  "this_week",
+  "week",
+  "this_month",
+  "month",
+  "this_year",
+  "year",
+  "all_time",
+];
 
 export function StatRangePicker({ active }: { active: StatRange }) {
   const pathname = usePathname();
