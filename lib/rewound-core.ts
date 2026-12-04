@@ -5,7 +5,10 @@
  * and safe to import from client components / OG renderers.
  */
 import type { Archetype } from "@/lib/listener-archetypes";
-import type { FingerprintSegment } from "@/lib/rewound-fingerprint-core";
+// Type-only import: erased at compile time, so pulling it from the
+// server-only fingerprint module does not drag `server-only` into this
+// pure/client-safe core (same pattern the interactive glyph uses).
+import type { ListenerFingerprint } from "@/lib/listener-fingerprint";
 
 const LIST_LIMIT = 5;
 
@@ -39,7 +42,10 @@ export interface RewoundData {
   songOfYear: RewoundSong | null;
   topGenres: string[];
   archetype: { label: string; blurb: string };
-  fingerprint: FingerprintSegment[];
+  /** The listener-fingerprint glyph (this-year range), SAME shape and
+   *  renderer as the profile fingerprint. Null when there isn't enough
+   *  data to draw it. */
+  fingerprint: ListenerFingerprint | null;
 }
 
 /** Minimal structural shapes of the live `this_year` LB stat rows. */
@@ -74,25 +80,26 @@ export interface AssembleRewoundInput {
    */
   activity: { listen_count: number }[];
   archetypes: Pick<Archetype, "label" | "why">[];
-  fingerprint: FingerprintSegment[];
-}
-
-/** Top genre labels by summed segment plays, excluding "other". */
-function deriveTopGenres(fingerprint: FingerprintSegment[]): string[] {
-  const plays = new Map<string, number>();
-  for (const seg of fingerprint) {
-    if (seg.genre === "other") continue;
-    plays.set(seg.genre, (plays.get(seg.genre) ?? 0) + seg.plays);
-  }
-  return [...plays.entries()]
-    .sort((a, b) => b[1] - a[1])
-    .slice(0, LIST_LIMIT)
-    .map(([genre]) => genre);
+  /** Precomputed broad genre buckets (from the fingerprint's resolved
+   *  genres) — the server wrapper derives these; the pure core just
+   *  passes them through. */
+  topGenres: string[];
+  /** The this-year fingerprint glyph (profile shape), or null. */
+  fingerprint: ListenerFingerprint | null;
 }
 
 export function assembleRewound(input: AssembleRewoundInput): RewoundData {
-  const { name, year, artists, recordings, releaseGroups, activity, archetypes, fingerprint } =
-    input;
+  const {
+    name,
+    year,
+    artists,
+    recordings,
+    releaseGroups,
+    activity,
+    archetypes,
+    topGenres,
+    fingerprint,
+  } = input;
   const totalListens = activity.reduce((n, b) => n + b.listen_count, 0);
 
   const topArtists: RewoundArtist[] = artists
@@ -138,7 +145,7 @@ export function assembleRewound(input: AssembleRewoundInput): RewoundData {
     topSongs: validSongs.slice(0, LIST_LIMIT),
     topAlbums,
     songOfYear: validSongs[0] ?? null,
-    topGenres: deriveTopGenres(fingerprint),
+    topGenres,
     archetype: first
       ? { label: first.label, blurb: first.why }
       : { label: "Listener", blurb: "" },

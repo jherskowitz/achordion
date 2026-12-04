@@ -181,6 +181,23 @@ export function RewoundStory({ data }: { data: RewoundData }) {
               } ${s.tone === "dark" ? "text-[#140a26]" : "text-[#f7f3ff]"}`}
               style={{ background: s.background, scrollSnapStop: "always" }}
             >
+              {/* Decorative soft-light "blobs" — blurred white circles
+                  peeking in from the corners give each flat accent slide
+                  a bit of depth/texture (from the prototype). Behind the
+                  content, non-interactive. The fingerprint slide keeps
+                  its own radial gradient, so it opts out. */}
+              {s.key !== "fingerprint" && (
+                <>
+                  <span
+                    aria-hidden="true"
+                    className="pointer-events-none absolute -top-14 -right-12 size-56 rounded-full bg-white/50 blur-[2px] [mix-blend-mode:soft-light]"
+                  />
+                  <span
+                    aria-hidden="true"
+                    className="pointer-events-none absolute bottom-10 -left-14 size-40 rounded-full bg-white/35 blur-[2px] [mix-blend-mode:soft-light]"
+                  />
+                </>
+              )}
               {s.key === "share" ? (
                 <RewoundShareCard data={data} onRestart={() => go(0)} />
               ) : (

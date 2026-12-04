@@ -3,12 +3,21 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { assembleRewound, classifyRewound, REWOUND_DEGRADED } from "./rewound-core.ts";
 
-const fingerprint = [
-  { artist: "A", plays: 10, genre: "rock", color: "#ef4444", radius: 1 },
-  { artist: "B", plays: 30, genre: "jazz", color: "#3b82f6", radius: 1 },
-  { artist: "C", plays: 90, genre: "other", color: "#10c9b4", radius: 1 },
-  { artist: "D", plays: 25, genre: "rock", color: "#ef4444", radius: 1 },
-];
+// The fingerprint is now the profile glyph's shape (ListenerFingerprint),
+// not a segment array, and is passed through verbatim. topGenres is ALSO a
+// passthrough input now (the server wrapper derives it from the fingerprint's
+// resolved genres) — the core no longer computes it.
+const fingerprint = {
+  segments: [
+    { height: 1, color: "#ef4444", artistName: "A", artistMbid: "m-a", listenCount: 10 },
+    { height: 0.6, color: "#3b82f6", artistName: "B", artistMbid: "m-b", listenCount: 30 },
+  ],
+  topArtists: [
+    { name: "A", listenCount: 10 },
+    { name: "B", listenCount: 30 },
+  ],
+  topGenres: ["rock", "jazz"],
+};
 const archetypes = [
   { id: "x", label: "The Explorer", why: "You roam.", tone: "primary" as const },
 ];
@@ -17,6 +26,7 @@ const base = {
   year: 2026,
   archetypes,
   fingerprint,
+  topGenres: ["rock", "jazz"],
   activity: [{ listen_count: 100 }, { listen_count: 23 }],
   artists: Array.from({ length: 8 }, (_, i) => ({
     artist_name: `Artist ${i}`,
@@ -46,13 +56,22 @@ test("assembles populated data", () => {
   assert.equal(r.topAlbums[0].artist, "Artist 0");
   assert.equal(r.archetype.label, "The Explorer");
   assert.equal(r.archetype.blurb, "You roam.");
-  assert.ok(r.fingerprint.length > 0);
+  // Fingerprint is passed through unchanged (the profile glyph's shape).
+  assert.equal(r.fingerprint, fingerprint);
+  assert.ok(r.fingerprint && r.fingerprint.segments.length > 0);
 });
 
-test("topGenres derive from fingerprint, by plays, excluding other", () => {
+test("topGenres are passed through verbatim (derived upstream, not here)", () => {
   const r = assembleRewound(base);
-  // rock = 35, jazz = 30, other (90) excluded
   assert.deepEqual(r.topGenres, ["rock", "jazz"]);
+  // A different input list flows straight through.
+  const r2 = assembleRewound({ ...base, topGenres: ["pop"] });
+  assert.deepEqual(r2.topGenres, ["pop"]);
+});
+
+test("a null fingerprint survives assembly", () => {
+  const r = assembleRewound({ ...base, fingerprint: null });
+  assert.equal(r.fingerprint, null);
 });
 
 test("falls back when archetypes empty", () => {
