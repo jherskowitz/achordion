@@ -72,6 +72,32 @@ test("rewound: valid year renders the story + share card", async ({ page }) => {
   ).toEqual([]);
 });
 
+test("rewound: slide links win the tap hit-test (not shadowed by tap-to-advance)", async ({
+  page,
+}) => {
+  const year = latestValidRewoundYear();
+  const path = `/user/${STABLE_LB_USER}/rewound/${year}`;
+  const res = await page.goto(path, { waitUntil: "domcontentloaded" });
+  test.skip(
+    (res?.status() ?? 0) === 404,
+    `No Rewound for ${STABLE_LB_USER}/${year} — ListenBrainz unavailable or no recap this run`,
+  );
+  // The intro slide's username sits in the left portion of the slide —
+  // exactly where the old left tap zone used to intercept pointer
+  // events (regression: entity links were untappable on touch). Clicking
+  // it must follow the link, not advance the story. Playwright's
+  // actionability check would throw "intercepts pointer events" if an
+  // overlay still shadowed it.
+  const introLink = page.locator(
+    `[data-rewound-slide="intro"] a[href="/user/${STABLE_LB_USER}"]`,
+  );
+  await expect(introLink).toBeVisible();
+  await introLink.click();
+  await expect(page).toHaveURL(
+    new RegExp(`/user/${STABLE_LB_USER}(?:$|[?#/])`),
+  );
+});
+
 test("rewound: a non-numeric year is not found", async ({ page }) => {
   await expectNotFoundPage(page, `/user/${STABLE_LB_USER}/rewound/abc`);
 });

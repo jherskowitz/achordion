@@ -179,7 +179,7 @@ export function RewoundShareCard({
         <a
           href="https://achordion.xyz"
           target="_blank"
-          rel="noopener"
+          rel="noopener noreferrer"
           className="font-semibold text-violet-200 hover:underline"
         >
           achordion.xyz

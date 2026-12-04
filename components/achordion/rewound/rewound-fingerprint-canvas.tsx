@@ -10,8 +10,9 @@ import type { FingerprintSegment } from "@/lib/rewound-fingerprint-core";
  *
  * Drawn on a <canvas> because it's a dense, purely decorative mark; the
  * accessible description (what the wedges mean) lives in the slide copy
- * and the canvas `aria-label`. Re-draws on data change and resizes with
- * devicePixelRatio for a crisp render on phones.
+ * and the canvas `aria-label`. Re-draws on data change; sized once on
+ * mount at the current devicePixelRatio for a crisp render on phones
+ * (the canvas is a fixed size, so no resize listener is needed).
  */
 export function RewoundFingerprintCanvas({
   segments,

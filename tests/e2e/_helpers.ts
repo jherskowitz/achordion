@@ -31,9 +31,9 @@ export const STABLE_MBIDS = {
 /**
  * A stable ListenBrainz username for user-scoped smokes (Rewound,
  * Year-in-Music). `rob` is ruaok / Robert Kaye, ListenBrainz's
- * founder — years of public listen history, so his completed-year
- * recaps are a reliable fixture. Same spirit as STABLE_MBIDS: if
- * his recap ever stops resolving, that's a real regression.
+ * founder — years of continuous public listen history, so his
+ * recap resolves for any supported year. Same spirit as STABLE_MBIDS:
+ * if his recap ever stops resolving, that's a real regression.
  */
 export const STABLE_LB_USER = "rob";
 

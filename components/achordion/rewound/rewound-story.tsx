@@ -86,6 +86,27 @@ export function RewoundStory({ data }: { data: RewoundData }) {
     });
   }, []);
 
+  // Tap-to-advance, as a handler on the track itself (NOT an overlay on
+  // top of the content) so interactive content always wins the hit test:
+  // a tap that lands on an entity link or a button falls through to it,
+  // and only taps on empty slide area advance the story. Left ~40% →
+  // previous, right ~40% → next, central band inert. The current index is
+  // read from scrollLeft to avoid a stale closure.
+  const onTrackClick = useCallback(
+    (e: React.MouseEvent<HTMLDivElement>) => {
+      const el = e.target as HTMLElement;
+      if (el.closest("a,button")) return; // link / button handles it
+      const track = trackRef.current;
+      if (!track) return;
+      const rect = track.getBoundingClientRect();
+      const x = e.clientX - rect.left;
+      const idx = Math.round(track.scrollLeft / track.clientWidth);
+      if (x < rect.width * 0.4) go(idx - 1);
+      else if (x > rect.width * 0.6) go(idx + 1);
+    },
+    [go],
+  );
+
   // Keep `current` in sync with the scroll position (swipe / wheel / drag).
   const onScroll = useCallback(() => {
     const track = trackRef.current;
@@ -140,10 +161,13 @@ export function RewoundStory({ data }: { data: RewoundData }) {
           ))}
         </div>
 
-        {/* Scroll-snap slide track */}
+        {/* Scroll-snap slide track. Tap-to-advance lives here (see
+            onTrackClick) rather than on an overlay, so entity links and
+            the share-card buttons stay tappable on touch. */}
         <div
           ref={trackRef}
           onScroll={onScroll}
+          onClick={onTrackClick}
           className="flex h-full snap-x snap-mandatory overflow-x-auto scroll-smooth [scrollbar-width:none] motion-reduce:scroll-auto [&::-webkit-scrollbar]:hidden"
         >
           {SLIDES.map((s) => (
@@ -165,21 +189,8 @@ export function RewoundStory({ data }: { data: RewoundData }) {
           ))}
         </div>
 
-        {/* Tap zones (≥44px, keyboard-focusable, labelled) */}
-        <button
-          type="button"
-          onClick={() => go(current - 1)}
-          aria-label="Previous slide"
-          className="absolute top-14 bottom-14 left-0 z-10 w-[38%] min-w-[44px] cursor-pointer bg-transparent"
-        />
-        <button
-          type="button"
-          onClick={() => go(current + 1)}
-          aria-label="Next slide"
-          className="absolute top-14 bottom-14 right-0 z-10 w-[38%] min-w-[44px] cursor-pointer bg-transparent"
-        />
-
-        {/* Dot nav */}
+        {/* Dot nav (the explicit, labelled per-slide controls; tap-to-
+            advance is handled on the track, arrows via keydown) */}
         <nav
           aria-label="Slide navigation"
           className="absolute inset-x-0 bottom-4 z-20 flex items-center justify-center gap-2"
