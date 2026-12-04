@@ -1,0 +1,85 @@
+import { test, expect, type Page } from "@playwright/test";
+import { STABLE_LB_USER, visit } from "./_helpers";
+
+/**
+ * Rewound story smoke. The per-user recap at
+ * `/user/<name>/rewound/<year>` is driven by ListenBrainz data, so
+ * the happy-path test targets the LATEST valid year (the last
+ * COMPLETE calendar year — computed the same way `rewoundYears()`
+ * does, never hardcoded) for a stable LB user.
+ *
+ * Year validation lives entirely on the server: a non-numeric or
+ * out-of-range year `notFound()`s before any upstream call, so those
+ * two cases are deterministic and don't depend on LB at all. Because
+ * the route streams (it inherits `/user/[name]/loading.tsx`), the 404
+ * UI is rendered in-stream with a 200 shell status rather than a hard
+ * HTTP 404 — the same streaming quirk the catalog release→release-group
+ * redirect relies on — so we assert the rendered not-found page and the
+ * absence of any story slide, not the status code.
+ */
+
+/** Newest valid Rewound year = last complete calendar year. */
+function latestValidRewoundYear(): number {
+  return new Date().getFullYear() - 1;
+}
+
+/** Assert a path renders Next's not-found UI and no Rewound story. */
+async function expectNotFoundPage(page: Page, path: string): Promise<void> {
+  const { response, ownOriginFailures } = await visit(page, path);
+  expect(response, `no response for ${path}`).not.toBeNull();
+  await expect(page.locator("body")).toContainText(
+    /This page could not be found|404/i,
+  );
+  await expect(
+    page.locator("[data-rewound-slide]"),
+    `${path} unexpectedly rendered a Rewound story`,
+  ).toHaveCount(0);
+  expect(
+    ownOriginFailures,
+    `${path} had same-origin failures:\n  ${ownOriginFailures.join("\n  ")}`,
+  ).toEqual([]);
+}
+
+test("rewound: valid year renders the story + share card", async ({ page }) => {
+  const year = latestValidRewoundYear();
+  const path = `/user/${STABLE_LB_USER}/rewound/${year}`;
+  const { response, ownOriginFailures } = await visit(page, path);
+  expect(response, `no response for ${path}`).not.toBeNull();
+  const status = response!.status();
+
+  // A valid-year page 404s only when `getRewound` returns null — i.e.
+  // ListenBrainz has no recap for this user/year, or LB was briefly
+  // unavailable during the render. Either way that's upstream weather,
+  // not a route regression, so we skip rather than red the suite (same
+  // tolerance catalog.spec.ts extends to MB/LB outages).
+  test.skip(
+    status === 404,
+    `No Rewound for ${STABLE_LB_USER}/${year} — ListenBrainz unavailable or no recap this run`,
+  );
+
+  expect(status, `${path} returned ${status}`).toBe(200);
+  const body = page.locator("body");
+  // The Achordion brand + the feature name "Rewound".
+  await expect(body).toContainText(/Achordion/i);
+  await expect(body).toContainText(/Rewound/i);
+  // The final share card's fixed attribution line (brand names spelled
+  // out in full — never abbreviated).
+  await expect(body).toContainText("Made by Achordion with ListenBrainz data");
+  // The swipeable slide track renders all ten slides.
+  await expect(page.locator('[data-rewound-slide]')).toHaveCount(10);
+  expect(
+    ownOriginFailures,
+    `${path} had same-origin failures:\n  ${ownOriginFailures.join("\n  ")}`,
+  ).toEqual([]);
+});
+
+test("rewound: a non-numeric year is not found", async ({ page }) => {
+  await expectNotFoundPage(page, `/user/${STABLE_LB_USER}/rewound/abc`);
+});
+
+test("rewound: a far-future year is not found", async ({ page }) => {
+  // Current year + 50 is never a completed calendar year, so it's
+  // always outside the supported set regardless of when this runs.
+  const futureYear = new Date().getFullYear() + 50;
+  await expectNotFoundPage(page, `/user/${STABLE_LB_USER}/rewound/${futureYear}`);
+});

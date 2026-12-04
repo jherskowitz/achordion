@@ -1,0 +1,370 @@
+"use client";
+
+import Link from "next/link";
+import {
+  artistHref,
+  recordingHref,
+  releaseGroupHref,
+} from "@/lib/entity-links";
+import { GENRE_COLORS } from "@/lib/rewound-fingerprint-core";
+import type {
+  RewoundAlbum,
+  RewoundArtist,
+  RewoundData,
+  RewoundSong,
+} from "@/lib/rewound-core";
+import { RewoundFingerprintCanvas } from "./rewound-fingerprint-canvas";
+
+/**
+ * Presentational slides for the Rewound story (slides 1-9; the share
+ * card is its own file). Each is a full-bleed panel with a committed
+ * accent colour. Every artist / song / album name is a click target
+ * via the entity-link helpers (AGENTS rule #1), and every song / album
+ * row shows its artist name.
+ */
+
+const entityLink =
+  "underline decoration-current/40 underline-offset-4 hover:decoration-current";
+
+function Eyebrow({ children }: { children: React.ReactNode }) {
+  return (
+    <span className="text-[13px] font-semibold tracking-[0.14em] uppercase opacity-90">
+      {children}
+    </span>
+  );
+}
+
+/** Ranked list used by the top-artists / top-songs / top-albums slides. */
+function RankList({
+  children,
+}: {
+  children: React.ReactNode;
+}) {
+  return (
+    <ol className="mt-1 flex flex-col gap-3.5">{children}</ol>
+  );
+}
+
+function RankRow({
+  n,
+  count,
+  children,
+}: {
+  n: number;
+  count: number;
+  children: React.ReactNode;
+}) {
+  return (
+    <li className="flex items-baseline gap-3.5">
+      <span className="w-5 shrink-0 text-xl font-extrabold tabular-nums opacity-65">
+        {n}
+      </span>
+      <div className="min-w-0 flex-1">{children}</div>
+      <span className="shrink-0 text-sm tabular-nums whitespace-nowrap opacity-80">
+        {count.toLocaleString("en-US")}
+      </span>
+    </li>
+  );
+}
+
+function ArtistName({ artist }: { artist: RewoundArtist }) {
+  return (
+    <Link
+      href={artistHref({ mbid: artist.mbid, name: artist.name })}
+      prefetch={false}
+      className={`block truncate text-[22px] leading-tight font-bold pointer-coarse:py-0.5 ${entityLink}`}
+    >
+      {artist.name}
+    </Link>
+  );
+}
+
+function SongName({ song }: { song: RewoundSong }) {
+  return (
+    <>
+      <Link
+        href={recordingHref({
+          mbid: song.mbid,
+          artist: song.artist,
+          title: song.title,
+        })}
+        prefetch={false}
+        className={`block truncate text-[22px] leading-tight font-bold pointer-coarse:py-0.5 ${entityLink}`}
+      >
+        {song.title}
+      </Link>
+      <Link
+        href={artistHref({ name: song.artist })}
+        prefetch={false}
+        className="mt-0.5 block truncate text-[13px] font-medium opacity-80 hover:underline pointer-coarse:py-0.5"
+      >
+        {song.artist}
+      </Link>
+    </>
+  );
+}
+
+function AlbumName({ album }: { album: RewoundAlbum }) {
+  return (
+    <>
+      <Link
+        href={releaseGroupHref({
+          mbid: album.mbid,
+          artist: album.artist,
+          title: album.title,
+        })}
+        prefetch={false}
+        className={`block truncate text-[22px] leading-tight font-bold pointer-coarse:py-0.5 ${entityLink}`}
+      >
+        {album.title}
+      </Link>
+      <Link
+        href={artistHref({ name: album.artist })}
+        prefetch={false}
+        className="mt-0.5 block truncate text-[13px] font-medium opacity-80 hover:underline pointer-coarse:py-0.5"
+      >
+        {album.artist}
+      </Link>
+    </>
+  );
+}
+
+export function IntroSlide({ data }: { data: RewoundData }) {
+  return (
+    <>
+      <Eyebrow>Achordion · Your year in sound</Eyebrow>
+      <h1 className="text-[clamp(48px,16vw,72px)] leading-[0.95] font-extrabold tracking-tight text-balance">
+        {data.year},
+        <br />
+        rewound.
+      </h1>
+      <p className="text-[15px] leading-relaxed opacity-85">
+        A look back at everything{" "}
+        <Link
+          href={`/user/${encodeURIComponent(data.name)}`}
+          prefetch={false}
+          className={`font-bold ${entityLink}`}
+        >
+          {data.name}
+        </Link>{" "}
+        played this year — pulled from your ListenBrainz history.
+      </p>
+      <p className="absolute right-0 bottom-10 left-0 text-center text-[13px] opacity-85">
+        Tap right to rewind your year →
+      </p>
+    </>
+  );
+}
+
+export function ListensSlide({ data }: { data: RewoundData }) {
+  const hours = Math.round((data.totalListens * 3.5) / 60);
+  return (
+    <>
+      <Eyebrow>You pressed play</Eyebrow>
+      <div className="text-[clamp(64px,22vw,104px)] leading-none font-extrabold tracking-tight tabular-nums">
+        {data.totalListens.toLocaleString("en-US")}
+      </div>
+      <p className="text-[15px] leading-relaxed opacity-85">
+        <b>times</b> this year — roughly <b>{hours.toLocaleString("en-US")} hours</b>{" "}
+        of music.
+      </p>
+    </>
+  );
+}
+
+export function TopArtistSlide({ data }: { data: RewoundData }) {
+  const top = data.topArtists[0];
+  return (
+    <>
+      <Eyebrow>Your #1 artist of {data.year}</Eyebrow>
+      {top ? (
+        <>
+          <Link
+            href={artistHref({ mbid: top.mbid, name: top.name })}
+            prefetch={false}
+            className={`block text-[clamp(40px,12vw,64px)] leading-[0.95] font-extrabold tracking-tight text-balance ${entityLink}`}
+          >
+            {top.name}
+          </Link>
+          <p className="text-[15px] leading-relaxed opacity-85">
+            <b>{top.plays.toLocaleString("en-US")} plays</b> — you spent more time
+            here than with any other artist this year.
+          </p>
+        </>
+      ) : (
+        <p className="text-[15px] opacity-85">Not enough listens this year.</p>
+      )}
+    </>
+  );
+}
+
+export function TopArtistsSlide({ data }: { data: RewoundData }) {
+  return (
+    <>
+      <Eyebrow>Your top artists</Eyebrow>
+      <RankList>
+        {data.topArtists.map((a, i) => (
+          <RankRow key={`${a.name}-${i}`} n={i + 1} count={a.plays}>
+            <ArtistName artist={a} />
+          </RankRow>
+        ))}
+      </RankList>
+    </>
+  );
+}
+
+export function SongOfYearSlide({ data }: { data: RewoundData }) {
+  const song = data.songOfYear;
+  return (
+    <>
+      <Eyebrow>Your song of the year</Eyebrow>
+      {song ? (
+        <>
+          <Link
+            href={recordingHref({
+              mbid: song.mbid,
+              artist: song.artist,
+              title: song.title,
+            })}
+            prefetch={false}
+            className={`block text-[clamp(30px,8.5vw,42px)] leading-tight font-extrabold tracking-tight text-balance ${entityLink}`}
+          >
+            {song.title}
+          </Link>
+          <Link
+            href={artistHref({ name: song.artist })}
+            prefetch={false}
+            className="block text-[15px] font-semibold hover:underline"
+          >
+            {song.artist}
+          </Link>
+          <p className="text-[15px] leading-relaxed opacity-85">
+            You came back to this one <b>{song.plays.toLocaleString("en-US")} times</b>{" "}
+            — your most-played track of {data.year}.
+          </p>
+        </>
+      ) : (
+        <p className="text-[15px] opacity-85">
+          Not enough track data to crown a song this year.
+        </p>
+      )}
+    </>
+  );
+}
+
+export function TopSongsSlide({ data }: { data: RewoundData }) {
+  return (
+    <>
+      <Eyebrow>Your top songs</Eyebrow>
+      <RankList>
+        {data.topSongs.map((s, i) => (
+          <RankRow key={`${s.title}-${s.artist}-${i}`} n={i + 1} count={s.plays}>
+            <SongName song={s} />
+          </RankRow>
+        ))}
+      </RankList>
+    </>
+  );
+}
+
+export function TopAlbumsSlide({ data }: { data: RewoundData }) {
+  return (
+    <>
+      <Eyebrow>Your top albums</Eyebrow>
+      <RankList>
+        {data.topAlbums.map((a, i) => (
+          <RankRow key={`${a.title}-${a.artist}-${i}`} n={i + 1} count={a.plays}>
+            <AlbumName album={a} />
+          </RankRow>
+        ))}
+      </RankList>
+    </>
+  );
+}
+
+export function ArchetypeSlide({ data }: { data: RewoundData }) {
+  return (
+    <>
+      <Eyebrow>Your listener type</Eyebrow>
+      <h2 className="text-[clamp(40px,12vw,64px)] leading-[0.95] font-extrabold tracking-tight text-balance">
+        {data.archetype.label}
+      </h2>
+      {data.archetype.blurb && (
+        <p className="text-[15px] leading-relaxed opacity-85">
+          {data.archetype.blurb}
+        </p>
+      )}
+      {data.topGenres.length > 0 && (
+        <div className="mt-1 flex flex-wrap gap-2">
+          {data.topGenres.map((g) => (
+            <span
+              key={g}
+              className="rounded-full border-[1.5px] border-current/55 px-3 py-1.5 text-sm font-semibold"
+            >
+              {g}
+            </span>
+          ))}
+        </div>
+      )}
+    </>
+  );
+}
+
+export function FingerprintSlide({ data }: { data: RewoundData }) {
+  const segments = data.fingerprint;
+  // Legend: the distinct genre buckets actually present, with their colour.
+  const seen = new Map<string, string>();
+  for (const s of segments) if (!seen.has(s.genre)) seen.set(s.genre, s.color);
+  const legend = [...seen.entries()];
+  const brightest = segments[0] ?? null;
+
+  return (
+    <div className="flex w-full flex-col items-center gap-4 text-center">
+      <Eyebrow>Your {data.year} fingerprint</Eyebrow>
+      {segments.length > 0 ? (
+        <>
+          <RewoundFingerprintCanvas
+            segments={segments}
+            label={`Radial chart of ${data.name}'s top ${segments.length} artists this year — each wedge sized by play count and coloured by genre`}
+          />
+          {legend.length > 0 && (
+            <div className="flex flex-wrap justify-center gap-x-3.5 gap-y-1.5 text-xs opacity-90">
+              {legend.map(([genre, color]) => (
+                <span key={genre} className="inline-flex items-center gap-1.5">
+                  <i
+                    aria-hidden="true"
+                    className="inline-block size-2.5 rounded-[2px]"
+                    style={{ backgroundColor: color ?? GENRE_COLORS.other }}
+                  />
+                  {genre}
+                </span>
+              ))}
+            </div>
+          )}
+          <p className="max-w-[300px] text-[15px] leading-relaxed opacity-85">
+            Each wedge is one of your top artists — its <b>height</b> is how much
+            you played them, its <b>colour</b> is their main genre.
+            {brightest ? (
+              <>
+                {" "}
+                Brightest this year:{" "}
+                <Link
+                  href={artistHref({ name: brightest.artist })}
+                  prefetch={false}
+                  className={`font-bold ${entityLink}`}
+                >
+                  {brightest.artist}
+                </Link>
+                .
+              </>
+            ) : null}
+          </p>
+        </>
+      ) : (
+        <p className="max-w-[300px] text-[15px] leading-relaxed opacity-85">
+          Not enough genre data to draw your fingerprint this year.
+        </p>
+      )}
+    </div>
+  );
+}
