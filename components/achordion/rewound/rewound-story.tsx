@@ -95,7 +95,7 @@ export function RewoundStory({ data }: { data: RewoundData }) {
   const onTrackClick = useCallback(
     (e: React.MouseEvent<HTMLDivElement>) => {
       const el = e.target as HTMLElement;
-      if (el.closest("a,button")) return; // link / button handles it
+      if (el.closest("a,button,input")) return; // link / button / field handles it
       const track = trackRef.current;
       if (!track) return;
       const rect = track.getBoundingClientRect();
@@ -166,6 +166,7 @@ export function RewoundStory({ data }: { data: RewoundData }) {
             the share-card buttons stay tappable on touch. */}
         <div
           ref={trackRef}
+          data-rewound-track=""
           onScroll={onScroll}
           onClick={onTrackClick}
           className="flex h-full snap-x snap-mandatory overflow-x-auto scroll-smooth [scrollbar-width:none] motion-reduce:scroll-auto [&::-webkit-scrollbar]:hidden"

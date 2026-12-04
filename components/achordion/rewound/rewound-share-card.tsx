@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { artistHref, recordingHref, releaseGroupHref } from "@/lib/entity-links";
 import type { RewoundData } from "@/lib/rewound-core";
@@ -24,6 +24,8 @@ export function RewoundShareCard({
   // absolute URL in a selectable field.
   const [fallbackUrl, setFallbackUrl] = useState<string | null>(null);
   const fallbackRef = useRef<HTMLInputElement>(null);
+  const copiedTimer = useRef<number | undefined>(undefined);
+  useEffect(() => () => window.clearTimeout(copiedTimer.current), []);
 
   // The canonical, shareable route — SINGULAR `/user/<name>`.
   const sharePath = `/user/${encodeURIComponent(name)}/rewound/${year}`;
@@ -33,10 +35,14 @@ export function RewoundShareCard({
   async function copyLink() {
     const url = `${window.location.origin}${sharePath}`;
     try {
+      // Clipboard API is undefined in insecure contexts — fall through
+      // to the selectable-field fallback explicitly.
+      if (!navigator.clipboard) throw new Error("clipboard unavailable");
       await navigator.clipboard.writeText(url);
       setFallbackUrl(null);
       setCopied(true);
-      window.setTimeout(() => setCopied(false), 2200);
+      window.clearTimeout(copiedTimer.current);
+      copiedTimer.current = window.setTimeout(() => setCopied(false), 2200);
     } catch {
       setCopied(false);
       setFallbackUrl(url);

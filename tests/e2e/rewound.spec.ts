@@ -172,3 +172,56 @@ test("rewound: user profile links to the current-year Rewound", async ({
   );
   await expect(link.first()).toBeVisible();
 });
+
+test("rewound: page and card carry an edge CDN-Cache-Control (s-maxage)", async ({
+  request,
+}) => {
+  const year = latestValidRewoundYear();
+  const base = `/user/${STABLE_LB_USER}/rewound/${year}`;
+  const res = await request.get(base);
+  test.skip(res.status() === 404 && !res.headers()["cdn-cache-control"], "No Rewound this run — upstream unavailable");
+  expect(res.headers()["cdn-cache-control"] ?? "").toContain("s-maxage");
+  const card = await request.get(`${base}/card`);
+  expect(card.headers()["cdn-cache-control"] ?? "").toContain("s-maxage");
+});
+
+test("rewound: no horizontal overflow at 390px wide", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  const year = latestValidRewoundYear();
+  const res = await page.goto(`/user/${STABLE_LB_USER}/rewound/${year}`, {
+    waitUntil: "domcontentloaded",
+  });
+  test.skip((res?.status() ?? 0) === 404, "No Rewound this run — upstream unavailable");
+  const slides = page.locator("[data-rewound-slide]");
+  await expect(slides).toHaveCount(10);
+  const pageOverflow = await page.evaluate(() => {
+    const el = document.scrollingElement!;
+    return el.scrollWidth - el.clientWidth;
+  });
+  expect(pageOverflow, "page scrolls horizontally").toBeLessThanOrEqual(0);
+  // No slide may overflow its own width either (vertical scroll is fine).
+  const slideOverflow = await slides.evaluateAll((els) =>
+    els.map((e) => ({
+      k: e.getAttribute("data-rewound-slide"),
+      d: e.scrollWidth - e.clientWidth,
+    })).filter((s) => s.d > 0),
+  );
+  expect(slideOverflow, "slides with horizontal overflow").toEqual([]);
+});
+
+test("rewound: reduced motion disables scroll animation and auto-advance", async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  const year = latestValidRewoundYear();
+  const res = await page.goto(`/user/${STABLE_LB_USER}/rewound/${year}`, {
+    waitUntil: "domcontentloaded",
+  });
+  test.skip((res?.status() ?? 0) === 404, "No Rewound this run — upstream unavailable");
+  const track = page.locator("[data-rewound-track]");
+  await expect(track).toBeVisible();
+  expect(await track.evaluate((e) => getComputedStyle(e).scrollBehavior)).toBe("auto");
+  // No autoplay: the track must not move on its own.
+  await page.waitForTimeout(1500);
+  expect(await track.evaluate((e) => e.scrollLeft)).toBe(0);
+});
