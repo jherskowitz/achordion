@@ -67,7 +67,11 @@ export interface AssembleRewoundInput {
   artists: StatArtistRow[];
   recordings: StatRecordingRow[];
   releaseGroups: StatReleaseGroupRow[];
-  /** Listening-activity buckets; total listens = sum of listen_count. */
+  /**
+   * Listening-activity buckets; total listens = sum of listen_count.
+   * Best-effort: a failed activity fetch passes `[]` and must not gate
+   * presence (see `classifyRewound`).
+   */
   activity: { listen_count: number }[];
   archetypes: Pick<Archetype, "label" | "why">[];
   fingerprint: FingerprintSegment[];
@@ -86,11 +90,10 @@ function deriveTopGenres(fingerprint: FingerprintSegment[]): string[] {
     .map(([genre]) => genre);
 }
 
-export function assembleRewound(input: AssembleRewoundInput): RewoundData | null {
+export function assembleRewound(input: AssembleRewoundInput): RewoundData {
   const { name, year, artists, recordings, releaseGroups, activity, archetypes, fingerprint } =
     input;
   const totalListens = activity.reduce((n, b) => n + b.listen_count, 0);
-  if (totalListens <= 0) return null;
 
   const topArtists: RewoundArtist[] = artists
     .filter((a) => a.artist_name.trim() !== "")
@@ -141,4 +144,43 @@ export function assembleRewound(input: AssembleRewoundInput): RewoundData | null
       : { label: "Listener", blurb: "" },
     fingerprint,
   };
+}
+
+/** Names of the presence-determining fetches. */
+export type PresenceSource = "artists" | "recordings" | "releaseGroups" | "activity";
+
+/** Result when we can't tell "no listens" from "ListenBrainz is down". */
+export const REWOUND_DEGRADED = "degraded" as const;
+
+export interface ClassifyRewoundInput extends AssembleRewoundInput {
+  /** Presence fetches that REJECTED (their arrays are passed as []). */
+  failed: PresenceSource[];
+}
+
+/**
+ * Error vs empty vs data. Presence = ANY of listen total, top artists,
+ * songs or albums (activity alone never gates). Returns:
+ *  - RewoundData when anything shows data (even if a fetch failed),
+ *  - null for a GENUINE empty (every presence fetch resolved, all empty),
+ *  - REWOUND_DEGRADED when nothing shows data but a presence fetch
+ *    rejected, so emptiness is unproven.
+ */
+export function classifyRewound(
+  input: ClassifyRewoundInput,
+): RewoundData | null | typeof REWOUND_DEGRADED {
+  const data = assembleRewound(input);
+  const hasData =
+    data.totalListens > 0 ||
+    data.topArtists.length > 0 ||
+    data.topSongs.length > 0 ||
+    data.topAlbums.length > 0;
+  if (hasData) return data;
+  return input.failed.length > 0 ? REWOUND_DEGRADED : null;
+}
+
+export class RewoundUnavailableError extends Error {
+  constructor() {
+    super("Rewound is temporarily unavailable (upstream fetch failed)");
+    this.name = "RewoundUnavailableError";
+  }
 }

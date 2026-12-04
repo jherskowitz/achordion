@@ -1,7 +1,7 @@
 // Run with: npm run test:unit   (node --test, native TypeScript)
 import test from "node:test";
 import assert from "node:assert/strict";
-import { assembleRewound } from "./rewound-core.ts";
+import { assembleRewound, classifyRewound, REWOUND_DEGRADED } from "./rewound-core.ts";
 
 const fingerprint = [
   { artist: "A", plays: 10, genre: "rock", color: "#ef4444", radius: 1 },
@@ -34,7 +34,7 @@ const base = {
 };
 
 test("assembles populated data", () => {
-  const r = assembleRewound(base)!;
+  const r = assembleRewound(base);
   assert.ok(r);
   assert.equal(r.totalListens, 123);
   assert.equal(r.topSongs.length, 1);
@@ -50,21 +50,45 @@ test("assembles populated data", () => {
 });
 
 test("topGenres derive from fingerprint, by plays, excluding other", () => {
-  const r = assembleRewound(base)!;
+  const r = assembleRewound(base);
   // rock = 35, jazz = 30, other (90) excluded
   assert.deepEqual(r.topGenres, ["rock", "jazz"]);
 });
 
 test("falls back when archetypes empty", () => {
-  const r = assembleRewound({ ...base, archetypes: [] })!;
+  const r = assembleRewound({ ...base, archetypes: [] });
   assert.deepEqual(r.archetype, { label: "Listener", blurb: "" });
   assert.equal(
-    assembleRewound({ ...base, recordings: [] })!.songOfYear,
+    assembleRewound({ ...base, recordings: [] }).songOfYear,
     null,
   );
 });
 
-test("null when no listens this year", () => {
-  assert.equal(assembleRewound({ ...base, activity: [] }), null);
-  assert.equal(assembleRewound({ ...base, activity: [{ listen_count: 0 }] }), null);
+const empty = { ...base, artists: [], recordings: [], releaseGroups: [], activity: [] };
+
+test("classify: full data -> RewoundData", () => {
+  const r = classifyRewound({ ...base, failed: [] });
+  assert.ok(r && r !== REWOUND_DEGRADED);
+  assert.equal(r.totalListens, 123);
+});
+
+test("classify: all resolved + empty -> null (genuine empty)", () => {
+  assert.equal(classifyRewound({ ...empty, failed: [] }), null);
+  assert.equal(
+    classifyRewound({ ...empty, activity: [{ listen_count: 0 }], failed: [] }),
+    null,
+  );
+});
+
+test("classify: presence fetch rejected + no data -> degraded", () => {
+  assert.equal(classifyRewound({ ...empty, failed: ["artists"] }), REWOUND_DEGRADED);
+  assert.equal(classifyRewound({ ...empty, failed: ["activity"] }), REWOUND_DEGRADED);
+});
+
+test("classify: activity rejected but tops have data -> RewoundData", () => {
+  const r = classifyRewound({ ...base, activity: [], failed: ["activity"] });
+  assert.ok(r && r !== REWOUND_DEGRADED);
+  assert.equal(r.totalListens, 0);
+  assert.equal(r.topArtists.length, 5);
+  assert.equal(r.topSongs[0].title, "Real Song");
 });
