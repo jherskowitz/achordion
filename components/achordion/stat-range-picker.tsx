@@ -5,7 +5,12 @@ import { usePathname, useSearchParams } from "next/navigation";
 import { STAT_RANGE_LABELS, type StatRange } from "@/lib/types/stat-range";
 import { cn } from "@/lib/utils";
 
-const VISIBLE: StatRange[] = ["week", "month", "year", "all_time"];
+// "this_year" (calendar year-to-date, "This year") sits alongside
+// "year" (rolling last 365 days, "Last year"). The full this_week /
+// this_month variants exist in STAT_RANGES too but aren't surfaced
+// here to keep the control compact; add them if the calendar set is
+// wanted everywhere.
+const VISIBLE: StatRange[] = ["week", "month", "this_year", "year", "all_time"];
 
 export function StatRangePicker({ active }: { active: StatRange }) {
   const pathname = usePathname();
@@ -27,7 +32,7 @@ export function StatRangePicker({ active }: { active: StatRange }) {
     <div
       role="tablist"
       aria-label="Time range"
-      className="border-border/60 bg-muted/40 inline-flex items-center rounded-lg border p-1"
+      className="border-border/60 bg-muted/40 inline-flex flex-wrap items-center gap-y-1 rounded-lg border p-1"
     >
       {VISIBLE.map((range) => {
         const isActive = active === range;
