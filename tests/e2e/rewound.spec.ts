@@ -112,3 +112,30 @@ test("rewound: a far-future year is not found", async ({ page }) => {
   const futureYear = new Date().getFullYear() + 50;
   await expectNotFoundPage(page, `/user/${STABLE_LB_USER}/rewound/${futureYear}`);
 });
+
+test("rewound: opengraph image (discovered via og:image) returns a PNG", async ({
+  request,
+}) => {
+  const year = latestValidRewoundYear();
+  const page = await request.get(`/user/${STABLE_LB_USER}/rewound/${year}`);
+  test.skip(page.status() === 404, "No Rewound this run — upstream unavailable");
+  // Next appends a content hash to dynamic opengraph-image routes, so
+  // read the real URL out of the page's og:image meta.
+  const html = await page.text();
+  const m = html.match(/property="og:image"\s+content="([^"]+)"/);
+  expect(m, "page has no og:image meta").not.toBeNull();
+  const url = new URL(m![1]);
+  expect(url.pathname).toContain("/rewound/");
+  const res = await request.get(url.pathname);
+  expect(res.status()).toBe(200);
+  expect(res.headers()["content-type"]).toMatch(/^image\//);
+  expect((await res.body()).length).toBeGreaterThan(2000);
+});
+
+test("rewound: story card returns a PNG", async ({ request }) => {
+  const year = latestValidRewoundYear();
+  const res = await request.get(`/user/${STABLE_LB_USER}/rewound/${year}/card`);
+  expect(res.status()).toBe(200);
+  expect(res.headers()["content-type"]).toMatch(/^image\//);
+  expect((await res.body()).length).toBeGreaterThan(2000);
+});
