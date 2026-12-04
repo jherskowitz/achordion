@@ -12,6 +12,8 @@
 
 ## Global Constraints
 
+> **AMENDMENT 2026-12-04 — in-progress year.** `getRewound` sources the **current in-progress calendar year** from live `this_year` stats (`getUserTop{Artists,Recordings,ReleaseGroups}(name,"this_year",5)`; total listens = sum of `getListeningActivity(name,"this_year")`; `topGenres` derived from the fingerprint's resolved genres), NOT `getYearInMusic`. `RewoundData`'s output shape is unchanged. Valid year = the current year only (v1). Task 1's text below and its "YIM field maps" are superseded by this; the `RewoundData` shape, slide set, image dims, and copy still stand.
+
 - Next.js 16: read `node_modules/next/dist/docs/` before any unfamiliar API; middleware is `proxy.ts`.
 - `ImageResponse` files: inline styles only; **no `server-only` imports** in the image module; plain `<img>`; must fall through to a generic Achordion-branded card on any data failure and **never throw**.
 - Never abbreviate **ListenBrainz** / **MusicBrainz** / **MetaBrainz** in user-facing copy.

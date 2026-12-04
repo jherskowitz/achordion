@@ -3,6 +3,9 @@
 **Status:** draft for approval · **Date:** 2026-12-04
 **Prototype:** https://claude.ai/artifact/LCe4NQpVhGbWFq68qU6rKU (clickable, sample data)
 
+> **AMENDMENT 2026-12-04 — in-progress year (supersedes the getYearInMusic sourcing below).**
+> Per user directive ("cover year in progress so people can get it at any time"), Rewound covers the **current in-progress calendar year**, sourced from live `this_year` stat endpoints (`getUserTop{Artists,Recordings,ReleaseGroups}(name, "this_year", 5)`, `getListeningActivity(name, "this_year")` summed for total listens), NOT ListenBrainz's annual `getYearInMusic` recap. `top_genres` is derived from the fingerprint's per-artist resolved genres (already `this_year`). The listener archetype and fingerprint are unchanged. `RewoundData`'s output shape is unchanged, so the story slides and share images are source-agnostic. **Valid year = the current year only** (v1); historical per-year recaps (which would need `getYearInMusic`) are a possible follow-up. Everything below that references `getYearInMusic`/"completed years" is historical context, kept for the record.
+
 ## Intent & why
 
 Let any Achordion user generate a shareable, Spotify-Wrapped-style recap of their listening year — **Achordion Rewound** — and make the shared artifact pull new people back. The point is growth: a branded, screenshot-worthy card that carries the Achordion wordmark, a link back, and "made with ListenBrainz data" into someone else's feed. (In brainstorming the user chose the virality angle over the private-delight angle.)
