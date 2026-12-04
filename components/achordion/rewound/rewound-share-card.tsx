@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import Link from "next/link";
 import { artistHref, recordingHref, releaseGroupHref } from "@/lib/entity-links";
 import type { RewoundData } from "@/lib/rewound-core";
@@ -20,23 +20,28 @@ export function RewoundShareCard({
 }) {
   const { name, year, totalListens, topArtists, songOfYear, topAlbums } = data;
   const [copied, setCopied] = useState(false);
+  // Fallback when the Clipboard API is unavailable/denied: reveal the
+  // absolute URL in a selectable field.
+  const [fallbackUrl, setFallbackUrl] = useState<string | null>(null);
+  const fallbackRef = useRef<HTMLInputElement>(null);
 
   // The canonical, shareable route — SINGULAR `/user/<name>`.
   const sharePath = `/user/${encodeURIComponent(name)}/rewound/${year}`;
 
+  const cardPath = `${sharePath}/card`;
+
   async function copyLink() {
-    const url =
-      typeof window !== "undefined"
-        ? `${window.location.origin}${sharePath}`
-        : sharePath;
+    const url = `${window.location.origin}${sharePath}`;
     try {
       await navigator.clipboard.writeText(url);
+      setFallbackUrl(null);
+      setCopied(true);
+      window.setTimeout(() => setCopied(false), 2200);
     } catch {
-      // Clipboard denied (insecure context / permissions) — the button
-      // still confirms; the user can copy from the address bar.
+      setCopied(false);
+      setFallbackUrl(url);
+      window.setTimeout(() => fallbackRef.current?.select(), 0);
     }
-    setCopied(true);
-    window.setTimeout(() => setCopied(false), 2200);
   }
 
   const topArtist = topArtists[0] ?? null;
@@ -160,15 +165,33 @@ export function RewoundShareCard({
           type="button"
           onClick={copyLink}
           aria-label="Copy a link to this Rewound"
-          className="w-full rounded-xl bg-white px-4 py-3.5 text-[15px] font-semibold text-violet-800 pointer-coarse:py-4"
+          className="min-h-11 w-full rounded-xl bg-white px-4 py-3.5 text-[15px] font-semibold text-violet-800 pointer-coarse:min-h-12 pointer-coarse:py-4"
         >
           {copied ? "Link copied ✓" : "Copy link to my Rewound"}
         </button>
+        {fallbackUrl && (
+          <input
+            ref={fallbackRef}
+            readOnly
+            value={fallbackUrl}
+            aria-label="Rewound link — select and copy"
+            onFocus={(e) => e.currentTarget.select()}
+            className="w-full rounded-xl border border-white/30 bg-black/20 px-3 py-3 text-[13px] text-white pointer-coarse:py-3.5"
+          />
+        )}
+        <a
+          href={cardPath}
+          download={`${name}-rewound-${year}.png`}
+          aria-label="Download your Rewound share card as an image"
+          className="flex min-h-11 w-full items-center justify-center rounded-xl bg-white/15 px-4 py-3.5 text-[15px] font-semibold text-white pointer-coarse:min-h-12 pointer-coarse:py-4"
+        >
+          Download card
+        </a>
         <button
           type="button"
           onClick={onRestart}
           aria-label="Watch the Rewound story again from the start"
-          className="w-full rounded-xl bg-white/15 px-4 py-3.5 text-[15px] font-semibold text-white pointer-coarse:py-4"
+          className="min-h-11 w-full rounded-xl bg-white/15 px-4 py-3.5 text-[15px] font-semibold text-white pointer-coarse:min-h-12 pointer-coarse:py-4"
         >
           Watch again
         </button>

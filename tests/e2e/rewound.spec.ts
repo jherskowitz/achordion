@@ -22,6 +22,16 @@ function latestValidRewoundYear(): number {
   return new Date().getFullYear();
 }
 
+/** Read a meta tag's content regardless of attribute order. */
+function metaContent(html: string, key: string): string | null {
+  for (const tag of html.match(/<meta\b[^>]*>/gi) ?? []) {
+    if (!new RegExp(`(?:property|name)="${key}"`, "i").test(tag)) continue;
+    const c = tag.match(/content="([^"]*)"/i);
+    if (c) return c[1].replace(/&amp;/g, "&");
+  }
+  return null;
+}
+
 /** Assert a path renders Next's not-found UI and no Rewound story. */
 async function expectNotFoundPage(page: Page, path: string): Promise<void> {
   const { response, ownOriginFailures } = await visit(page, path);
@@ -122,9 +132,9 @@ test("rewound: opengraph image (discovered via og:image) returns a PNG", async (
   // Next appends a content hash to dynamic opengraph-image routes, so
   // read the real URL out of the page's og:image meta.
   const html = await page.text();
-  const m = html.match(/property="og:image"\s+content="([^"]+)"/);
+  const m = metaContent(html, "og:image");
   expect(m, "page has no og:image meta").not.toBeNull();
-  const url = new URL(m![1]);
+  const url = new URL(m!);
   expect(url.pathname).toContain("/rewound/");
   const res = await request.get(url.pathname);
   expect(res.status()).toBe(200);
@@ -138,4 +148,27 @@ test("rewound: story card returns a PNG", async ({ request }) => {
   expect(res.status()).toBe(200);
   expect(res.headers()["content-type"]).toMatch(/^image\//);
   expect((await res.body()).length).toBeGreaterThan(2000);
+});
+
+test("rewound: page head carries og:image, og:title, twitter:card", async ({
+  request,
+}) => {
+  const year = latestValidRewoundYear();
+  const res = await request.get(`/user/${STABLE_LB_USER}/rewound/${year}`);
+  test.skip(res.status() === 404, "No Rewound this run — upstream unavailable");
+  const html = await res.text();
+  expect(metaContent(html, "og:image")).toContain("/rewound/");
+  expect(metaContent(html, "og:title")).toContain("Rewound");
+  expect(metaContent(html, "twitter:card")).toBe("summary_large_image");
+});
+
+test("rewound: user profile links to the current-year Rewound", async ({
+  page,
+}) => {
+  const year = latestValidRewoundYear();
+  await visit(page, `/user/${STABLE_LB_USER}`);
+  const link = page.locator(
+    `a[href="/user/${STABLE_LB_USER}/rewound/${year}"]`,
+  );
+  await expect(link.first()).toBeVisible();
 });

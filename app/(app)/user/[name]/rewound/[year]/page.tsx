@@ -12,10 +12,18 @@ export async function generateMetadata({
   params,
 }: PageProps): Promise<Metadata> {
   const { name, year } = await params;
+  if (!isValidRewoundYear(Number(year))) {
+    return { title: "Rewound · Achordion" };
+  }
   const title = `${name}'s ${year} Rewound · Achordion`;
   const description = `${name}'s ${year} year in sound — top artists, songs, and albums, pulled from ListenBrainz and wrapped up by Achordion.`;
-  // Task 5 adds `openGraph` (the dynamic share-card image) here.
-  return { title, description };
+  // og:image comes from the colocated opengraph-image.tsx.
+  return {
+    title,
+    description,
+    openGraph: { title, description, type: "profile" },
+    twitter: { card: "summary_large_image", title, description },
+  };
 }
 
 export default async function RewoundPage({ params }: PageProps) {
