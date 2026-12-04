@@ -19,8 +19,13 @@
 - All external fetches go through `fetchWithTimeout`/the LB client and **fail open**.
 - Mobile-first; respect `prefers-reduced-motion`; touch targets ≥44px (AGENTS.md #13/#14).
 - Public, cacheable per `(name, year)` via `CDN-Cache-Control` using the `PUBLIC_ENTITY_CACHE` pattern in `next.config.ts`.
-- Route segment is **`/user/` (singular)** unless the user confirms a `/users/` rename (out of scope here).
 - Fixed share-card copy: footer line **"Made by Achordion with ListenBrainz data · achordion.xyz"**; brand term is **"Rewound"**, never "Wrapped".
+
+**Resolved decisions (locked with the user 2026-12-04):**
+- Route **`/user/<name>/rewound/<year>`** (singular — confirmed; no `/users/`).
+- Scope: **self-generate** (entry points live on your own profile), but the route is **publicly viewable** so a shared link renders for a logged-out visitor — that public view is the growth mechanism. No "browse other people's Rewounds" surface.
+- Download = the **single finale summary card** (1080×1920) only. No per-slide images, no mosaic. (The 1200×630 OG image is separate, for link unfurls.)
+- **Replace the `year-in-music/[year]` stub**: `permanentRedirect` it to `rewound/[year]` (Task 3).
 
 ## Review Focus
 
