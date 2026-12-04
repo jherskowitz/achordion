@@ -32,6 +32,26 @@ export const GENRE_COLORS: Record<string, string> = {
   other: "#10c9b4",
 };
 
+/** Ordered keyword rules: first matching bucket wins. */
+const GENRE_RULES: Array<[string, RegExp]> = [
+  ["hip hop", /hip[\s-]?hop|\brap\b|\btrap\b/],
+  ["electronic", /house|techno|\bedm\b|electro|synth|trance|dubstep|ambient/],
+  ["metal", /metal/],
+  ["rock", /rock|punk|grunge/],
+  ["jazz", /jazz/],
+  ["folk", /folk|singer-songwriter|country/],
+  ["r&b", /r&b|\brnb\b|r\s?'n'?\s?b|soul|funk/],
+  ["pop", /pop/],
+];
+
+/** Map a granular (MusicBrainz) genre name to a GENRE_COLORS bucket. */
+export function bucketForGenre(raw: string | null | undefined): string {
+  const g = raw?.trim().toLowerCase() ?? "";
+  if (!g) return "other";
+  for (const [bucket, re] of GENRE_RULES) if (re.test(g)) return bucket;
+  return "other";
+}
+
 export const REWOUND_SEGMENT_COUNT = 24;
 
 export interface FingerprintArtistInput {
@@ -60,8 +80,7 @@ export function buildFingerprintSegments(
     } catch {
       raw = undefined; // fail open
     }
-    const key = raw?.trim().toLowerCase() ?? "";
-    const genre = key !== "other" && key in GENRE_COLORS ? key : "other";
+    const genre = bucketForGenre(raw);
     return {
       artist: a.artist_name,
       plays: a.listen_count,

@@ -2,7 +2,11 @@ import "server-only";
 
 import { unstable_cache } from "next/cache";
 import { getUserTopArtists } from "@/lib/clients/listenbrainz";
-import { getArtistTopGenres } from "@/lib/artist-genre-cache";
+import {
+  backfillArtistGenres,
+  getArtistGenreCachedSet,
+  getArtistTopGenres,
+} from "@/lib/artist-genre-cache";
 import {
   REWOUND_SEGMENT_COUNT,
   buildFingerprintSegments,
@@ -31,9 +35,21 @@ async function compute(name: string): Promise<FingerprintSegment[]> {
   const mbids = artists
     .map((a) => a.artist_mbid)
     .filter((m): m is string => !!m);
-  const genres = await getArtistTopGenres(mbids).catch(
-    () => new Map<string, string>(),
-  );
+  const [genres, cachedSet] = await Promise.all([
+    getArtistTopGenres(mbids).catch(() => new Map<string, string>()),
+    getArtistGenreCachedSet(mbids).catch(() => new Set<string>()),
+  ]);
+
+  // Fire-and-forget backfill for never-looked-up MBIDs (same as the
+  // all-time fingerprint); never blocks or throws.
+  const missing = mbids.filter((m) => !cachedSet.has(m));
+  if (missing.length > 0) {
+    try {
+      void backfillArtistGenres(missing).catch(() => {});
+    } catch {
+      /* fail open */
+    }
+  }
 
   return buildFingerprintSegments(artists, (a) =>
     a.artist_mbid ? genres.get(a.artist_mbid) : undefined,

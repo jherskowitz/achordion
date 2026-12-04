@@ -3,6 +3,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {
   GENRE_COLORS,
+  bucketForGenre,
   buildFingerprintSegments,
 } from "./rewound-fingerprint-core.ts";
 
@@ -55,4 +56,22 @@ test("caps at 24 segments and handles empty input", () => {
   }));
   assert.equal(buildFingerprintSegments(many, genreOf).length, 24);
   assert.deepEqual(buildFingerprintSegments([], genreOf), []);
+});
+
+test("granular genres map into buckets by keyword, not exact match", () => {
+  assert.equal(bucketForGenre("indie rock"), "rock");
+  assert.equal(bucketForGenre("Classic Rock "), "rock");
+  assert.equal(bucketForGenre("hip-hop"), "hip hop");
+  assert.equal(bucketForGenre("synthpop"), "electronic");
+  assert.equal(bucketForGenre("deep house"), "electronic");
+  assert.equal(bucketForGenre("neo-soul"), "r&b");
+  assert.equal(bucketForGenre("dream pop"), "pop");
+  assert.equal(bucketForGenre("neo-classical"), "other");
+  assert.equal(bucketForGenre(undefined), "other");
+  const segs = buildFingerprintSegments(
+    [{ artist_name: "A", artist_mbid: "x", listen_count: 5 }],
+    () => "indie rock",
+  );
+  assert.equal(segs[0].genre, "rock");
+  assert.equal(segs[0].color, GENRE_COLORS.rock);
 });
