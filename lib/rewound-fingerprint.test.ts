@@ -5,6 +5,7 @@ import {
   GENRE_COLORS,
   bucketForGenre,
   buildFingerprintSegments,
+  isGenreResolutionComplete,
 } from "./rewound-fingerprint-core.ts";
 
 const artists = [
@@ -74,4 +75,26 @@ test("granular genres map into buckets by keyword, not exact match", () => {
   );
   assert.equal(segs[0].genre, "rock");
   assert.equal(segs[0].color, GENRE_COLORS.rock);
+});
+
+test("real-genre cases and word-boundary precision", () => {
+  assert.equal(bucketForGenre("trip hop"), "hip hop");
+  assert.equal(bucketForGenre("alternative rock"), "rock");
+  assert.equal(bucketForGenre("art pop"), "pop");
+  assert.equal(bucketForGenre("downtempo"), "electronic");
+  assert.equal(bucketForGenre("folk rock"), "rock");
+  assert.equal(bucketForGenre("pop punk"), "rock");
+  assert.equal(bucketForGenre("electropop"), "electronic");
+  assert.equal(bucketForGenre("greenhouse"), "other");
+  assert.equal(bucketForGenre("electroacoustic"), "other");
+});
+
+test("genre resolution completeness gates caching", () => {
+  const arts = [{ artist_mbid: "a" }, { artist_mbid: "b" }, { artist_mbid: null }];
+  assert.equal(isGenreResolutionComplete(arts, new Map(), new Set()), false);
+  assert.equal(
+    isGenreResolutionComplete(arts, new Map([["a", "rock"]]), new Set(["b"])),
+    true,
+  );
+  assert.equal(isGenreResolutionComplete([], new Map(), new Set()), true);
 });

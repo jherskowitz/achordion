@@ -34,14 +34,18 @@ export const GENRE_COLORS: Record<string, string> = {
 
 /** Ordered keyword rules: first matching bucket wins. */
 const GENRE_RULES: Array<[string, RegExp]> = [
-  ["hip hop", /hip[\s-]?hop|\brap\b|\btrap\b/],
-  ["electronic", /house|techno|\bedm\b|electro|synth|trance|dubstep|ambient/],
-  ["metal", /metal/],
-  ["rock", /rock|punk|grunge/],
-  ["jazz", /jazz/],
-  ["folk", /folk|singer-songwriter|country/],
-  ["r&b", /r&b|\brnb\b|r\s?'n'?\s?b|soul|funk/],
-  ["pop", /pop/],
+  // "trip hop" is deliberately bucketed with hip hop (nearest broad bucket).
+  ["hip hop", /\bhip[\s-]?hop\b|\btrip[\s-]?hop\b|\brap\b|\btrap\b/],
+  [
+    "electronic",
+    /\b(house|techno|edm|trance|dubstep|ambient|downtempo)\b|\belectro(?!acoustic)\w*|\bsynth\w*/,
+  ],
+  ["metal", /\bmetal\w*/],
+  ["rock", /\b(rock|punk|grunge)\w*/],
+  ["jazz", /\bjazz\w*/],
+  ["folk", /\bfolk\w*|\bsinger-songwriter\b|\bcountry\b/],
+  ["r&b", /r&b|\brnb\b|\bsoul\b|\bfunk\w*/],
+  ["pop", /\bpop\w*/],
 ];
 
 /** Map a granular (MusicBrainz) genre name to a GENRE_COLORS bucket. */
@@ -89,4 +93,20 @@ export function buildFingerprintSegments(
       radius: Math.sqrt(a.listen_count / max),
     };
   });
+}
+
+/**
+ * True when every artist's genre is settled: it resolved to a cached
+ * genre, was looked up before (sentinel "no genre" is in cachedSet),
+ * or has no MBID to look up. False means backfill is still pending, so
+ * the result must not be persisted for long.
+ */
+export function isGenreResolutionComplete(
+  artists: Array<{ artist_mbid?: string | null }>,
+  genres: Map<string, string>,
+  cachedSet: Set<string>,
+): boolean {
+  return artists.every(
+    (a) => !a.artist_mbid || genres.has(a.artist_mbid) || cachedSet.has(a.artist_mbid),
+  );
 }

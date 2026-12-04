@@ -10,6 +10,7 @@ import {
 import {
   REWOUND_SEGMENT_COUNT,
   buildFingerprintSegments,
+  isGenreResolutionComplete,
   type FingerprintSegment,
 } from "@/lib/rewound-fingerprint-core";
 
@@ -24,13 +25,19 @@ export {
  * Fails open: any LB / genre-cache failure yields "other" genres or
  * an empty list, never a throw.
  */
+class IncompleteFingerprint extends Error {
+  constructor(public segments: FingerprintSegment[]) {
+    super("incomplete rewound fingerprint (not cached)");
+  }
+}
+
 async function compute(name: string): Promise<FingerprintSegment[]> {
   const artists = await getUserTopArtists(
     name,
     "this_year",
     REWOUND_SEGMENT_COUNT,
   ).catch(() => []);
-  if (artists.length === 0) return [];
+  if (artists.length === 0) throw new IncompleteFingerprint([]);
 
   const mbids = artists
     .map((a) => a.artist_mbid)
@@ -51,9 +58,15 @@ async function compute(name: string): Promise<FingerprintSegment[]> {
     }
   }
 
-  return buildFingerprintSegments(artists, (a) =>
+  const segments = buildFingerprintSegments(artists, (a) =>
     a.artist_mbid ? genres.get(a.artist_mbid) : undefined,
   );
+  // Throwing keeps unstable_cache from persisting a cold/partial result
+  // for 24h; the caller returns the best-effort segments uncached.
+  if (!isGenreResolutionComplete(artists, genres, cachedSet)) {
+    throw new IncompleteFingerprint(segments);
+  }
+  return segments;
 }
 
 export async function getRewoundFingerprint(
@@ -69,5 +82,9 @@ export async function getRewoundFingerprint(
       tags: [`rewound-fingerprint:${name.toLowerCase()}`],
     },
   );
-  return cached();
+  try {
+    return await cached();
+  } catch (e) {
+    return e instanceof IncompleteFingerprint ? e.segments : [];
+  }
 }
