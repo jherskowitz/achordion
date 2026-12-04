@@ -3,6 +3,7 @@ import { Suspense } from "react";
 import { SiteHeader } from "@/components/layout/site-header";
 import { SiteFooter } from "@/components/layout/site-footer";
 import { AnnouncementBanner } from "@/components/layout/announcement-banner";
+import { RewoundPromoBanner } from "@/components/layout/rewound-promo-banner";
 
 /**
  * Static-content layout (`#8`).
@@ -38,6 +39,7 @@ export default function ContentLayout({ children }: { children: ReactNode }) {
       <Suspense fallback={null}>
         <AnnouncementBanner />
       </Suspense>
+      <RewoundPromoBanner />
       <SiteHeader />
       <main className="flex-1">{children}</main>
       <SiteFooter />

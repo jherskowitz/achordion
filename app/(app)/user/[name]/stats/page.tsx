@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import Link from "next/link";
 import {
   getDailyActivity,
   getListeningActivity,
@@ -21,6 +22,7 @@ import { topRecordingsToParachordTracks } from "@/lib/parachord-listens";
 import { ListeningActivityChart } from "@/components/achordion/listening-activity-chart";
 import { DailyHeatmap } from "@/components/achordion/daily-heatmap";
 import { Skeleton } from "@/components/ui/skeleton";
+import { rewoundYears } from "@/lib/rewound-years";
 
 interface PageParams {
   params: Promise<{ name: string }>;
@@ -214,9 +216,35 @@ export default async function StatsPage({ params, searchParams }: PageParams) {
   const { name } = await params;
   const { range: rangeParam } = await searchParams;
   const range = parseRange(rangeParam);
+  const rewoundYear = rewoundYears()[0];
 
   return (
     <PageShell className="pt-8">
+      {/* Rewound entry — the Stats tab is the thematic home for a
+          year recap, so a prominent contextual link lives at the top
+          of the content (in addition to the shared header pill). The
+          route is public, so this links to the currently-viewed
+          profile's Rewound, not necessarily the viewer's own. */}
+      <Link
+        href={`/user/${encodeURIComponent(name)}/rewound/${rewoundYear}`}
+        prefetch={false}
+        aria-label={`${rewoundYear} Rewound for ${name}`}
+        className="mb-8 flex items-center justify-between gap-4 rounded-xl bg-gradient-to-r from-violet-600 to-fuchsia-600 px-5 py-4 text-white transition-colors hover:from-violet-700 hover:to-fuchsia-700 pointer-coarse:py-5"
+      >
+        <div className="min-w-0">
+          <p className="text-sm font-semibold sm:text-base">
+            {rewoundYear} Rewound
+          </p>
+          <p className="mt-0.5 text-xs text-white/85 sm:text-sm">
+            A shareable, swipeable recap of {name}&rsquo;s listening year
+            so far.
+          </p>
+        </div>
+        <span className="shrink-0 rounded-full bg-white/20 px-3 py-1.5 text-xs font-semibold pointer-coarse:px-4 pointer-coarse:py-2">
+          View →
+        </span>
+      </Link>
+
       {/* Range picker stands alone at the top-left — the previous
           "Top items" h2 was redundant once each section header
           carries "Top" itself ("Top Artists", "Top Albums", "Top

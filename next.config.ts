@@ -289,6 +289,18 @@ const nextConfig: NextConfig = {
         source: "/recording/:mbid",
         headers: [PUBLIC_ENTITY_CACHE],
       },
+      // Rewound: viewer-agnostic (public ListenBrainz data only; the entry
+      // link lives on the per-user profile page, which stays uncached), so
+      // it's safe to edge-cache per (name, year). Subpaths cover the card
+      // and opengraph-image. Deliberately NOT a broad /user/:name rule.
+      {
+        source: "/user/:name/rewound/:year",
+        headers: [PUBLIC_ENTITY_CACHE],
+      },
+      {
+        source: "/user/:name/rewound/:year/:rest*",
+        headers: [PUBLIC_ENTITY_CACHE],
+      },
       {
         source: "/tag/:name",
         headers: [PUBLIC_ENTITY_CACHE],

@@ -4,6 +4,7 @@ import { auth } from "@/auth";
 import { SiteHeader } from "@/components/layout/site-header";
 import { SiteFooter } from "@/components/layout/site-footer";
 import { AnnouncementBanner } from "@/components/layout/announcement-banner";
+import { RewoundPromoBanner } from "@/components/layout/rewound-promo-banner";
 import { LovedTracksProvider } from "@/components/achordion/loved-tracks-provider";
 import { getUserLovedRecordings } from "@/lib/clients/listenbrainz";
 
@@ -31,6 +32,7 @@ export default async function AppLayout({ children }: { children: ReactNode }) {
       <Suspense fallback={null}>
         <AnnouncementBanner />
       </Suspense>
+      <RewoundPromoBanner />
       <SiteHeader />
       <main>{children}</main>
       <SiteFooter />
