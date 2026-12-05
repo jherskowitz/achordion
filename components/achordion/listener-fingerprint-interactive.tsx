@@ -259,12 +259,15 @@ export function ListenerFingerprintInteractive({
                   tap the revealed name to open the artist (the second
                   tap on the wedge does the same). */}
               {tapToReveal ? (
+                // tapToReveal is the Rewound dark-slide context: inherit
+                // the slide's (light) text colour rather than the
+                // card-foreground dark that reads as black-on-black here.
                 <Link
                   href={artistHref({
                     mbid: hovered!.artistMbid,
                     name: hovered!.artistName,
                   })}
-                  className="text-foreground block w-full truncate font-medium underline-offset-2 hover:underline"
+                  className="block w-full truncate font-medium text-current underline-offset-2 hover:underline"
                 >
                   {hovered!.artistName}
                 </Link>
@@ -273,7 +276,17 @@ export function ListenerFingerprintInteractive({
                   {hovered!.artistName}
                 </p>
               )}
-              <p className="text-muted-foreground mt-0.5">
+              {/* Plays: muted-foreground on the profile card, a dimmed
+                  inherit on the Rewound slide (muted-foreground is a
+                  fixed low-contrast grey that half-disappears on the
+                  dark violet). */}
+              <p
+                className={
+                  tapToReveal
+                    ? "mt-0.5 opacity-70"
+                    : "text-muted-foreground mt-0.5"
+                }
+              >
                 {hovered!.listenCount.toLocaleString()} plays
               </p>
             </>
@@ -281,7 +294,7 @@ export function ListenerFingerprintInteractive({
             // Idle hint, touch only — fine-pointer users discover the
             // label by hovering, so they never need it.
             tapToReveal && (
-              <p className="text-muted-foreground hidden pointer-coarse:block">
+              <p className="hidden opacity-70 pointer-coarse:block">
                 Tap a wedge to see the artist
               </p>
             )
