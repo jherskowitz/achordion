@@ -3,6 +3,9 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { artistHref, recordingHref, releaseGroupHref } from "@/lib/entity-links";
+import { CoverArt } from "@/components/achordion/cover-art";
+import { LazyArtistAvatar } from "@/components/achordion/lazy-artist-avatar";
+import { caaReleaseGroupUrl } from "@/lib/clients/coverart";
 import type { RewoundData } from "@/lib/rewound-core";
 
 /**
@@ -76,7 +79,19 @@ export function RewoundShareCard({
         </h2>
 
         <div className="grid grid-cols-2 gap-x-3 gap-y-4">
-          <Stat label="Top artist">
+          <Stat
+            label="Top artist"
+            lead={
+              topArtist ? (
+                <LazyArtistAvatar
+                  mbid={topArtist.mbid}
+                  name={topArtist.name}
+                  width={96}
+                  className="size-9 shrink-0"
+                />
+              ) : null
+            }
+          >
             {topArtist ? (
               <Link
                 href={artistHref({ mbid: topArtist.mbid, name: topArtist.name })}
@@ -121,7 +136,22 @@ export function RewoundShareCard({
               <span className="opacity-70">—</span>
             )}
           </Stat>
-          <Stat label="Top album">
+          <Stat
+            label="Top album"
+            lead={
+              topAlbums[0] ? (
+                <CoverArt
+                  src={
+                    topAlbums[0].mbid
+                      ? caaReleaseGroupUrl(topAlbums[0].mbid)
+                      : null
+                  }
+                  alt={`${topAlbums[0].title} cover`}
+                  className="size-9 shrink-0 rounded-md"
+                />
+              ) : null
+            }
+          >
             {topAlbums[0] ? (
               <>
                 <Link
@@ -223,9 +253,13 @@ export function RewoundShareCard({
 
 function Stat({
   label,
+  lead,
   children,
 }: {
   label: string;
+  /** Optional leading image (artist avatar / album cover). When present
+   *  the value sits to its right and can shrink/truncate beside it. */
+  lead?: React.ReactNode;
   children: React.ReactNode;
 }) {
   return (
@@ -233,7 +267,12 @@ function Stat({
       <div className="text-[11px] font-medium tracking-wide uppercase opacity-70">
         {label}
       </div>
-      <div className="mt-1 text-[17px] leading-tight font-bold">{children}</div>
+      <div className="mt-1 flex items-center gap-2">
+        {lead}
+        <div className="min-w-0 flex-1 text-[17px] leading-tight font-bold">
+          {children}
+        </div>
+      </div>
     </div>
   );
 }

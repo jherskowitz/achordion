@@ -142,9 +142,17 @@ async function computeFingerprint(
   // profile glyph; week / month rotate too quickly to give it a
   // recognisable identity. Rewound passes `this_year` for a year-
   // scoped print of the same glyph.
-  const artists = await getUserTopArtists(name, range, SEGMENT_COUNT).catch(
-    () => [],
-  );
+  //
+  // Deliberately NOT caught here: `getUserTopArtists` already maps a
+  // genuine empty (HTTP 204) to [], so a real "no listens" year still
+  // returns null below (safe to cache). Any OTHER failure — an LB
+  // outage / 5xx / timeout — throws, and that throw must propagate out
+  // of `unstable_cache` so nothing is cached. Catching it here turned a
+  // blip into a null that `unstable_cache` froze for 24h, leaving the
+  // glyph empty long after LB recovered (same bug class the Rewound
+  // page's throw-instead-of-404 fixed). `getListenerFingerprint`
+  // catches the propagated throw and fails open for that one render.
+  const artists = await getUserTopArtists(name, range, SEGMENT_COUNT);
   if (artists.length < 6) return null;
 
   const counts = artists.map((a) => a.listen_count);
@@ -243,21 +251,30 @@ export async function getListenerFingerprint(
   range: StatRange = "all_time",
 ): Promise<ListenerFingerprint | null> {
   if (!name) return null;
-  // `v6` suffix bumps the cache slot — the result now carries a
-  // `topGenres` field AND is keyed per stat range (Rewound reuses
-  // this glyph with `this_year`). Prior bumps:
+  // `v7` suffix bumps the cache slot — `computeFingerprint` no longer
+  // caches an outage-induced null, and the bump also evicts any stale
+  // null a prior outage already froze. Prior bumps:
   //   v1 → v2  hue → palette colour
   //   v2 → v3  topArtistNames → topArtists w/ counts
   //   v3 → v4  segment.artistMbid added for click-through
   //   v4 → v5  colour seeds prefer top genre over artist identity
   //   v5 → v6  per-range keying + topGenres field
+  //   v6 → v7  don't cache outage-nulls (throw propagates, uncached)
   const cached = unstable_cache(
     () => computeFingerprint(name, range),
-    ["listener-fingerprint-v6", name.toLowerCase(), range],
+    ["listener-fingerprint-v7", name.toLowerCase(), range],
     {
       revalidate: 86400,
       tags: [`listener-fingerprint:${name.toLowerCase()}`],
     },
   );
-  return cached();
+  try {
+    return await cached();
+  } catch {
+    // An LB stats outage threw out of the cached compute (so nothing
+    // was cached). Fail open for this render; the next request retries
+    // instead of serving a frozen-empty glyph. Decorative everywhere it
+    // is used, so a transient null is harmless.
+    return null;
+  }
 }
