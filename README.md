@@ -51,7 +51,7 @@ Parachord handles SSRF protection on the URL inputs and never mutates the user's
 - Next.js 16 (App Router) + TypeScript
 - Tailwind CSS v4 + shadcn/ui
 - Auth.js v5 with a custom MusicBrainz OAuth2 provider
-- Recharts (via shadcn/ui charts) for Year in Music visualisations
+- Recharts (via shadcn/ui charts) for Year in Music visualizations
 - Zod for runtime validation of external API responses
 
 External data sources:
