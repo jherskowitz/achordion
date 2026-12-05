@@ -9,7 +9,7 @@ import {
 import { caaReleaseUrl } from "@/lib/clients/coverart";
 import { CoverArt } from "@/components/achordion/cover-art";
 import { PlayOnHoverFab } from "@/components/achordion/play-on-hover-fab";
-import { categoriseLinks } from "@/components/achordion/external-links";
+import { categorizeLinks } from "@/components/achordion/external-links";
 import { parachordPlayTrack } from "@/lib/parachord";
 import { resolveTrackLinks } from "@/lib/track-links-resolver";
 import { faviconUrl } from "@/lib/favicon";
@@ -42,7 +42,7 @@ interface PageProps {
   searchParams: Promise<{ theme?: string | string[] }>;
 }
 
-/** Read the `?theme=` URL param and normalise to a known token.
+/** Read the `?theme=` URL param and normalize to a known token.
  *  Anything other than the explicit literals collapses to "dark" so
  *  malformed input fails closed to the same default the embed has
  *  shipped with. */
@@ -91,7 +91,7 @@ export default async function EmbedTrackPage({
   const { urls } = partitionArtistRelations({
     relations: recording.relations,
   });
-  const { streaming } = categoriseLinks(urls);
+  const { streaming } = categorizeLinks(urls);
   const canonicalHref = `https://achordion.xyz/recording/${mbid}`;
 
   // Cache-first resolve: hits our Upstash track-links store before

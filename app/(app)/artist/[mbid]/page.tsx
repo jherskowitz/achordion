@@ -40,7 +40,7 @@ import { Discography } from "@/components/achordion/discography";
 import { DiscographyLoadError } from "@/components/achordion/discography-load-error";
 import {
   ExternalLinks,
-  categoriseLinks,
+  categorizeLinks,
 } from "@/components/achordion/external-links";
 import { FilterPills } from "@/components/achordion/filter-pills";
 import type { ArtistExternalLink } from "@/lib/clients/musicbrainz";
@@ -121,7 +121,7 @@ async function ArtistBody({
   //   streaming → favicon row right under the artist name
   //   social    → favicon row inside the bio block
   //   other     → wiki/discogs/lyrics/etc. in the sidebar
-  const { streaming, social, other } = categoriseLinks(urls);
+  const { streaming, social, other } = categorizeLinks(urls);
 
   // Resolve the artist hero image once at the page level so we can
   // (a) feed the chosen URL into <ArtistAvatar> via Next's fetch

@@ -205,7 +205,7 @@ const CATEGORIES: ClientCategory[] = [
         name: "Ampcast",
         platforms: ["Web"],
         blurb:
-          "A player, scrobbler and visualiser for personal media servers and streaming services.",
+          "A player, scrobbler and visualizer for personal media servers and streaming services.",
         url: "https://ampcast.app/",
       },
       {
@@ -632,7 +632,7 @@ function cnTitle(featured: boolean | undefined): string {
  * its tile.
  *
  * Caller is responsible for any introductory copy / page header —
- * this component renders only the featured card + categorised tile
+ * this component renders only the featured card + categorized tile
  * grid so it can drop cleanly into /apps (where PageHeader provides
  * the title) and any future place that wants the same list.
  */

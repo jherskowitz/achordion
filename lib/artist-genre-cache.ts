@@ -38,7 +38,7 @@ const UNKNOWN_GENRE_SENTINEL = "__none__";
 
 /**
  * Cap on how many missing MBIDs `backfillArtistGenres` will fetch
- * in one call. The fetch is serialised through MB's 1 req/sec
+ * in one call. The fetch is serialized through MB's 1 req/sec
  * rate limit, so an unbounded backfill of 24 artists per
  * fingerprint compute could sit on the in-process MB queue for
  * 24 seconds — blocking unrelated MB-dependent renders that

@@ -20,7 +20,7 @@
  */
 
 interface BrandProps {
-  /** Tagline tone; default muted grey suits the dark OG background. */
+  /** Tagline tone; default muted gray suits the dark OG background. */
   tone?: "default" | "muted";
 }
 

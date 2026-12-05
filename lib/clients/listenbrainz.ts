@@ -1831,9 +1831,9 @@ function jspfTrackToLbRadioTrack(
  * tag "indie rock". So users typing the tag the way they'd say it out
  * loud doesn't fail. Comma-separated values are preserved.
  */
-function normaliseRadioPrompt(prompt: string): string {
+function normalizeRadioPrompt(prompt: string): string {
   // `\s*` between the colon and the paren so users can type
-  // "tag: (indie rock)" or "tag:(indie rock)" — both normalise to
+  // "tag: (indie rock)" or "tag:(indie rock)" — both normalize to
   // "tag:(indie-rock)". Output always uses the no-space canonical form
   // since LB's parser is strict about it.
   return prompt.replace(
@@ -1882,8 +1882,8 @@ export async function tryGetLbRadio(
     };
   }
 
-  const normalised = normaliseRadioPrompt(prompt);
-  const params = new URLSearchParams({ prompt: normalised, mode });
+  const normalized = normalizeRadioPrompt(prompt);
+  const params = new URLSearchParams({ prompt: normalized, mode });
   try {
     const res = await fetchWithTimeout(`${LB_BASE}/explore/lb-radio?${params}`, {
       headers: {
@@ -1893,7 +1893,7 @@ export async function tryGetLbRadio(
       },
       next: {
         revalidate: 60 * 60,
-        tags: [`lb:radio:${normalised}:${mode}`],
+        tags: [`lb:radio:${normalized}:${mode}`],
       },
     });
     if (!res.ok) {
@@ -2401,7 +2401,7 @@ export async function getUserFeedback(
 }
 
 /**
- * Set of recording MBIDs the user has loved (score=1). Optimised for
+ * Set of recording MBIDs the user has loved (score=1). Optimized for
  * the track-actions menu, which checks "is this loved?" hundreds of
  * times per render and wants O(1) membership. Drops feedback rows
  * without a recording_mbid (older MSID-only entries) — the action

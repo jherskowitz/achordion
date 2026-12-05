@@ -593,7 +593,7 @@ Companion read-through: `GET /api/admin/playlist-links?mbid=<uuid>` returns the 
 
 - **`mbFetch`** is the rate-limited fetch wrapper (1 req/sec). Always use it, never raw `fetch` against `musicbrainz.org`.
 - **`partitionArtistRelations({ relations })`** splits `url-rels` from `artist-rels`, used everywhere.
-- **`categoriseLinks(urls)`** further splits url-rels into `streaming` / `social` / `other`. Filters dead hosts (Google+, Rdio, Vine, Grooveshark, etc. — see `DEAD_HOST_FRAGMENTS`) at the data layer so they never reach any sidebar / row. Streaming goes in the favicon row; other goes in the sidebar's "Other Links."
+- **`categorizeLinks(urls)`** further splits url-rels into `streaming` / `social` / `other`. Filters dead hosts (Google+, Rdio, Vine, Grooveshark, etc. — see `DEAD_HOST_FRAGMENTS`) at the data layer so they never reach any sidebar / row. Streaming goes in the favicon row; other goes in the sidebar's "Other Links."
 - **`pickCanonicalRelease(rg)`** picks the **XW (worldwide) release first**, then earliest. MB editors conventionally attach Spotify/Apple url-rels to the XW release because those links apply globally — the album page merges url-rels from both the rg and the canonical release.
 - **`searchArtists` / `searchReleaseGroups` / `searchRecordings`** power the lookup routes; quote the name to bias toward exact-phrase matches.
 - **`bucketDiscography(groups)`** filters out non-studio secondary types (Compilation, Live, Remix, Soundtrack, Demo, Audio drama, Spokenword, Interview, DJ-mix) and groups Albums / EPs / Singles. Mixtape/Street is deliberately NOT filtered — mixtapes are a first-class released format in hip-hop/rap (see #82). The artist page combines Album + EP into a synthetic "Studio" bucket sorted by date for the "Albums + EPs" filter, with `<ReleaseTypeChip>` overlays so users can tell formats apart.
@@ -604,7 +604,7 @@ Companion read-through: `GET /api/admin/playlist-links?mbid=<uuid>` returns the 
 
 The `href` rendered for Apple Music / iTunes / Spotify URLs is run through `normalizeStreamingUrl`, which strips the country / `intl-XX` path segment so the user's geo gets routed correctly by the destination service rather than getting forced into whichever store the MB editor used.
 
-Favicon hosts are normalised through `faviconUrl(host)` / `faviconHost(host)` in `lib/favicon.ts` — currently rewrites `<artist>.bandcamp.com` to `bandcamp.com` so artist subdomains always show the canonical Bandcamp orange-dot favicon instead of whatever (or nothing) each artist has configured. Add new rewrite rules to `FAVICON_HOST_REWRITES` if other tenant-subdomain services join the row.
+Favicon hosts are normalized through `faviconUrl(host)` / `faviconHost(host)` in `lib/favicon.ts` — currently rewrites `<artist>.bandcamp.com` to `bandcamp.com` so artist subdomains always show the canonical Bandcamp orange-dot favicon instead of whatever (or nothing) each artist has configured. Add new rewrite rules to `FAVICON_HOST_REWRITES` if other tenant-subdomain services join the row.
 
 `<IconTooltip>` shows the friendly site name (X for twitter.com / x.com, MusicBrainz for musicbrainz.org, etc.).
 
@@ -802,7 +802,7 @@ If those pieces are in place, Achordion's mobile UX needs **no further changes**
 
 If they aren't yet:
 - Tapping a play affordance on mobile from a non-installed user opens the OS's "Cannot Open Page" alert (iOS) or does nothing visible (Android).
-- The `parachord://` URL is still valid for installed users — they get correct behaviour.
+- The `parachord://` URL is still valid for installed users — they get correct behavior.
 - We accept that as a bridging trade-off; the install pitch lives at the homepage / `/apps` Marketplace until the Universal-Link path is live.
 
 ### Playlist sync — reconcile against existing LB playlists, never re-create
@@ -1123,7 +1123,7 @@ return {
 };
 ```
 
-`og:type` choice matters for Meta's richer-card categorisation: `music.song` for recordings, `music.album` for release-groups, `profile` for artists + users, `music.playlist` for playlists. Twitter inherits `summary_large_image` from the root but each page still sets `twitter.title` + `twitter.description` for distinct cache entries per URL.
+`og:type` choice matters for Meta's richer-card categorization: `music.song` for recordings, `music.album` for release-groups, `profile` for artists + users, `music.playlist` for playlists. Twitter inherits `summary_large_image` from the root but each page still sets `twitter.title` + `twitter.description` for distinct cache entries per URL.
 
 **Link-preview crawler allowlist** is symbiotic across two files:
 - `app/robots.ts` has an explicit `allow: /` rule listing every preview UA (facebookexternalhit, Facebot, Twitterbot, LinkedInBot, Slackbot, Discordbot, Bluesky Cardyb, Mastodon, WhatsApp, TelegramBot, Pinterest, redditbot). These overrides win over the wildcard `disallow: /recording/` etc. because robots.txt rule-matching is most-specific-UA-wins.

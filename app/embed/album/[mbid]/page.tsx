@@ -10,7 +10,7 @@ import {
 import { caaReleaseGroupUrl } from "@/lib/clients/coverart";
 import { CoverArt } from "@/components/achordion/cover-art";
 import { PlayOnHoverFab } from "@/components/achordion/play-on-hover-fab";
-import { categoriseLinks } from "@/components/achordion/external-links";
+import { categorizeLinks } from "@/components/achordion/external-links";
 import { InlineTrackLinks } from "@/components/achordion/inline-track-links";
 import { parachordPlayAlbum } from "@/lib/parachord";
 import { resolveTrackLinks } from "@/lib/track-links-resolver";
@@ -98,7 +98,7 @@ export default async function EmbedAlbumPage({
   const urls = Array.from(
     new Map([...rgUrls, ...releaseUrls].map((l) => [l.url, l])).values(),
   );
-  const { streaming } = categoriseLinks(urls);
+  const { streaming } = categorizeLinks(urls);
 
   // Cache-first resolve — same machinery the album page uses, just
   // server-awaited here since we want the favicons baked into the

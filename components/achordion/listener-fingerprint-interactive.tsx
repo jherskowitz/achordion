@@ -44,11 +44,11 @@ export function ListenerFingerprintInteractive({
   showEyebrow?: boolean;
   /** Opt-in touch affordance. On coarse-pointer devices there is no
    *  hover, so the artist label never appears. When true, the FIRST tap
-   *  on a wedge reveals that artist in the centre label (instead of
+   *  on a wedge reveals that artist in the center label (instead of
    *  navigating); a SECOND tap on the same wedge — or a tap on the
    *  revealed name — follows the link. Default false keeps the profile
-   *  glyph's tap-opens-artist behaviour unchanged; the phone-first
-   *  Rewound slide opts in. Fine-pointer (hover) behaviour is untouched
+   *  glyph's tap-opens-artist behavior unchanged; the phone-first
+   *  Rewound slide opts in. Fine-pointer (hover) behavior is untouched
    *  either way. */
   tapToReveal?: boolean;
 }) {
@@ -120,7 +120,7 @@ export function ListenerFingerprintInteractive({
             }
             side="bottom"
             // `align="end"` — the chart sits at the right edge of
-            // the profile header, so a centred bubble extends past
+            // the profile header, so a centered bubble extends past
             // the viewport on narrow widths. End-aligning anchors
             // the bubble's right edge to the trigger and lets it
             // grow leftward, staying inside the page.
@@ -195,7 +195,7 @@ export function ListenerFingerprintInteractive({
               aria-label={`${seg.artistName} · ${seg.listenCount.toLocaleString()} plays`}
               onClick={(e) => {
                 // Touch-only reveal: first tap shows the artist in the
-                // centre label, second tap (now the revealed wedge) lets
+                // center label, second tap (now the revealed wedge) lets
                 // the link navigate. Fine-pointer devices already have
                 // the wedge hovered at click time, so this never fires
                 // for them — the coarse-pointer gate makes that explicit.
@@ -278,7 +278,7 @@ export function ListenerFingerprintInteractive({
               )}
               {/* Plays: muted-foreground on the profile card, a dimmed
                   inherit on the Rewound slide (muted-foreground is a
-                  fixed low-contrast grey that half-disappears on the
+                  fixed low-contrast gray that half-disappears on the
                   dark violet). */}
               <p
                 className={

@@ -110,7 +110,7 @@ async function computeArchetypes(name: string): Promise<Archetype[]> {
       out.push({
         id: "same-thing-on-repeat",
         label: "Same-thing-on-repeat",
-        why: "A handful of favourite tracks dominate their listening history — they return to the same songs over and over.",
+        why: "A handful of favorite tracks dominate their listening history — they return to the same songs over and over.",
         tone: "primary",
       });
     } else if (g < 0.35) {
@@ -152,7 +152,7 @@ async function computeArchetypes(name: string): Promise<Archetype[]> {
   // Past-month top artists that DON'T appear in all-time top 100
   // are new (or freshly-re-discovered) for this user. ≥40% new →
   // "Discoverer". ≤10% new → "Habitual listener" — almost
-  // entirely re-listening their established favourites.
+  // entirely re-listening their established favorites.
   if (topArtistsMonth.length >= 10) {
     const [topArtistsAllTime] = await Promise.all([
       getUserTopArtists(name, "all_time", 100).catch(() => []),
@@ -178,7 +178,7 @@ async function computeArchetypes(name: string): Promise<Archetype[]> {
       out.push({
         id: "habitual-listener",
         label: "Habitual listener",
-        why: `This month is almost entirely the all-time favourites — comfort relistens, not discovery.`,
+        why: `This month is almost entirely the all-time favorites — comfort relistens, not discovery.`,
         tone: "neutral",
       });
     }

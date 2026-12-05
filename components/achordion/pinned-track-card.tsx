@@ -11,7 +11,7 @@ import {
   partitionArtistRelations,
 } from "@/lib/clients/musicbrainz";
 import { parachordPlayTrack } from "@/lib/parachord";
-import { categoriseLinks } from "./external-links";
+import { categorizeLinks } from "./external-links";
 import { resolveTrackLinks } from "@/lib/track-links-resolver";
 import { faviconUrl } from "@/lib/favicon";
 import { IconTooltip } from "@/components/ui/icon-tooltip";
@@ -46,10 +46,10 @@ async function PinnedExternalLinks({
 }) {
   // Pre-fetch the recording's MB rels so the resolver doesn't make a
   // second MB roundtrip on a cache miss. We need it anyway for the
-  // partitionArtistRelations / categoriseLinks call.
+  // partitionArtistRelations / categorizeLinks call.
   const recording = await getRecording(recordingMbid).catch(() => null);
   const streamingMb = recording
-    ? categoriseLinks(
+    ? categorizeLinks(
         partitionArtistRelations({ relations: recording.relations }).urls,
       ).streaming
     : [];

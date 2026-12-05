@@ -57,7 +57,7 @@ export async function getBskyLink(
   try {
     const raw = await redis.get<BskyLink | string | null>(linkKey(lbUsername));
     if (!raw) return null;
-    // Upstash auto-deserialises JSON for us; if the row was set as a
+    // Upstash auto-deserializes JSON for us; if the row was set as a
     // string somewhere upstream, parse defensively.
     const parsed = typeof raw === "string" ? JSON.parse(raw) : raw;
     if (
@@ -136,7 +136,7 @@ export async function lbUsernamesForDids(
     });
   } catch {
     // empty map — caller treats that as "no matches" which is the
-    // right degraded behaviour for a "find friends" surface.
+    // right degraded behavior for a "find friends" surface.
   }
   return out;
 }

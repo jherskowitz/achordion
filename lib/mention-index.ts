@@ -10,9 +10,9 @@ import { Redis } from "@upstash/redis";
  * blurb for `@name` mentions and fan-out into per-mentioned-user
  * sorted sets:
  *
- *   ZADD  mention:<lb-username>  <pin.created>  <serialised-event>
+ *   ZADD  mention:<lb-username>  <pin.created>  <serialized-event>
  *
- * The serialised event carries everything the feed renderer
+ * The serialized event carries everything the feed renderer
  * needs to draw a card without re-fetching from LB:
  *
  *   { rowId, created, fromUser, recordingMbid, trackName, artistName, blurb }

@@ -54,7 +54,7 @@ export function LiveScrobbleList({
   const viewer = viewerName ? { mbUsername: viewerName } : null;
 
   useEffect(() => {
-    let cancelled = false;
+    let canceled = false;
     let timer: number | null = null;
     // Timestamp of the last poll fire. Lets the interaction handler
     // decide whether an extra fetch is worth it (vs. a noisy click
@@ -62,7 +62,7 @@ export function LiveScrobbleList({
     let lastPollAt = 0;
 
     async function poll() {
-      if (cancelled) return;
+      if (canceled) return;
       if (typeof document !== "undefined" && document.hidden) return;
       lastPollAt = Date.now();
       try {
@@ -75,7 +75,7 @@ export function LiveScrobbleList({
           listens: Listen[];
           latestTs: number | null;
         };
-        if (cancelled) return;
+        if (canceled) return;
         if (data.latestTs !== latestTsRef.current) {
           latestTsRef.current = data.latestTs;
           setListens(data.listens);
@@ -109,7 +109,7 @@ export function LiveScrobbleList({
     // listens surface without waiting for the next interval. Cooldown
     // keeps a click-heavy session from hammering the route.
     function onInteraction() {
-      if (cancelled) return;
+      if (canceled) return;
       if (typeof document !== "undefined" && document.hidden) return;
       if (Date.now() - lastPollAt < INTERACTION_POLL_COOLDOWN_MS) return;
       void poll();
@@ -125,7 +125,7 @@ export function LiveScrobbleList({
     document.addEventListener("keydown", onInteraction);
 
     return () => {
-      cancelled = true;
+      canceled = true;
       stop();
       document.removeEventListener("visibilitychange", onVisibility);
       window.removeEventListener("focus", onInteraction);

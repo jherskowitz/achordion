@@ -44,7 +44,7 @@ interface OpenInParachordButtonProps {
  * the PR #755 protocol surface — a single `parachord://play/...` URL is
  * enough; Parachord wakes (if not running) and plays the tracklist
  * without mutating the user's library. Falls back to `parachord://import`
- * only when the caller explicitly opts into the library-import flavour.
+ * only when the caller explicitly opts into the library-import flavor.
  *
  * Mirrors `ParachordCtaButton`'s two visual states via
  * `useParachordPresence`: brand purple with pulsing green dot when

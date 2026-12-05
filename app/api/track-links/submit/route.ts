@@ -269,20 +269,20 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
   }
   const { entity, mbid } = stored;
 
-  // Normalise + drop links we can't resolve to a host (malformed
+  // Normalize + drop links we can't resolve to a host (malformed
   // URLs that snuck past the URL validator on weird inputs).
-  const normalised: CachedLink[] = [];
+  const normalized: CachedLink[] = [];
   for (const link of links) {
     const host = link.host?.toLowerCase() ?? hostOf(link.url);
     if (!host) continue;
-    normalised.push({
+    normalized.push({
       url: link.url,
       label: link.label ?? defaultLabel(host),
       host,
       source: "parachord",
     });
   }
-  if (normalised.length === 0) {
+  if (normalized.length === 0) {
     return NextResponse.json(
       { error: "no resolvable links in payload" },
       { status: 400, headers: NO_STORE },
@@ -312,7 +312,7 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
 
   const changed = await setCachedTrackLinks(
     mbid,
-    normalised,
+    normalized,
     {
       ...(trackName ? { trackName } : {}),
       ...(artistName ? { artistName } : {}),
@@ -327,7 +327,7 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
   console.log(
     `[track-links-submit] client=${client} entity=${entity} mbid=${mbid}` +
       ` isrc=${isrc ?? "-"}${!payloadMbid && isrc ? " (mbid resolved from isrc)" : ""}` +
-      ` accepted=${normalised.length} changed=${changed}`,
+      ` accepted=${normalized.length} changed=${changed}`,
   );
 
   // Bust the edge cache for the entity's user-facing surfaces so the
@@ -360,7 +360,7 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
   return NextResponse.json(
     {
       ok: true,
-      accepted: normalised.length,
+      accepted: normalized.length,
       // Echo back the storage key we actually used. When Parachord
       // submitted a `release` MBID, this surfaces the resolved
       // release-group MBID so they can update their own cache

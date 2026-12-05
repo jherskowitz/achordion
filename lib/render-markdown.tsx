@@ -25,7 +25,7 @@ import { Fragment, type ReactNode } from "react";
  *
  * Returns React elements rather than an HTML string so the caller
  * can apply Tailwind classes to the anchor (and so any future
- * editor changes to text styling don't require touching a sanitiser).
+ * editor changes to text styling don't require touching a sanitizer).
  */
 
 /**
@@ -106,12 +106,12 @@ function renderInline(text: string, keyPrefix: string): ReactNode[] {
  */
 export function renderReviewMarkdown(text: string): ReactNode[] {
   // CB reviews come back with `\r\n` and `\n` line breaks mixed.
-  // Normalise so the paragraph split is deterministic.
-  const normalised = text.replace(/\r\n?/g, "\n").trim();
-  if (!normalised) return [];
+  // Normalize so the paragraph split is deterministic.
+  const normalized = text.replace(/\r\n?/g, "\n").trim();
+  if (!normalized) return [];
   // Two-or-more newlines → paragraph break. Single newline inside a
   // paragraph collapses to a space (CommonMark default).
-  const paragraphs = normalised.split(/\n{2,}/);
+  const paragraphs = normalized.split(/\n{2,}/);
   return paragraphs.map((p, idx) => (
     <p key={`p${idx}`} className={idx > 0 ? "mt-3" : undefined}>
       {renderInline(p.replace(/\n/g, " "), `p${idx}`)}

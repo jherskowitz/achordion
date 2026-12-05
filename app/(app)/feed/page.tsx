@@ -124,7 +124,7 @@ async function FeedBody({
   // the same excludeSelf logic the rest of the feed uses.
   // Comparison is case-insensitive: LB occasionally returns usernames
   // with different casing than `session.user.mbUsername` (we've seen
-  // it in follow-list dedup elsewhere). Without this normalisation,
+  // it in follow-list dedup elsewhere). Without this normalization,
   // a viewer's own loves can leak past the "Hide my own" filter.
   const nameLc = name.toLowerCase();
   const merged = [

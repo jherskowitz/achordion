@@ -17,7 +17,7 @@ import { RewoundShareCard } from "./rewound-share-card";
 
 /**
  * Achordion Rewound — a swipeable, Spotify-Wrapped-style year-in-review
- * story that ends in a branded, shareable card. Phone-first: a centred
+ * story that ends in a branded, shareable card. Phone-first: a centered
  * "phone story" stage holding a horizontal scroll-snap track of
  * full-bleed slides, story progress bars, tap zones, dot nav, and
  * arrow-key navigation. No autoplay — the viewer drives it.

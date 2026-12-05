@@ -19,7 +19,7 @@ import { TrackActionsMenuSlot } from "@/components/achordion/track-actions-menu-
 import { ReleaseTypeChip } from "@/components/achordion/release-type-chip";
 import {
   ExternalLinks,
-  categoriseLinks,
+  categorizeLinks,
   normalizeStreamingUrl,
   tooltipLabel,
 } from "@/components/achordion/external-links";
@@ -108,7 +108,7 @@ async function RecordingBody({ mbid }: { mbid: string }) {
   // with cache-resolved / Odesli-discovered platforms after mount —
   // dedupe-by-canonical-host on the row side keeps Spotify et al.
   // from rendering twice when both MB and Odesli have it.
-  const { streaming: streamingUrls, other: otherUrls } = categoriseLinks(urls);
+  const { streaming: streamingUrls, other: otherUrls } = categorizeLinks(urls);
   const odesliSeed = streamingUrls[0]?.url ?? null;
   // Pre-render the MB streaming url-rels as clickable favicons on
   // first paint, so a friend who lands here from a Parachord-shared
@@ -117,15 +117,15 @@ async function RecordingBody({ mbid }: { mbid: string }) {
   // full Odesli-enriched / cache-resolved list once it mounts.
   const initialStreamingItems = streamingUrls
     .map((link) => {
-      const normalised = normalizeStreamingUrl(link.url);
-      if (!normalised) return null;
+      const normalized = normalizeStreamingUrl(link.url);
+      if (!normalized) return null;
       let host: string;
       try {
-        host = new URL(normalised).hostname.toLowerCase();
+        host = new URL(normalized).hostname.toLowerCase();
       } catch {
         return null;
       }
-      return { url: normalised, label: tooltipLabel(link), host };
+      return { url: normalized, label: tooltipLabel(link), host };
     })
     .filter((x): x is { url: string; label: string; host: string } => x !== null);
   // Union genres + tags so user-added tags don't disappear behind

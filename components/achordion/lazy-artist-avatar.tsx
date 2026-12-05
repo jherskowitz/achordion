@@ -42,17 +42,17 @@ export function LazyArtistAvatar({
         ? `name=${encodeURIComponent(name)}&width=${width}`
         : null;
     if (!query) return;
-    let cancelled = false;
+    let canceled = false;
     fetch(`/api/artist-image?${query}`)
       .then((r) => (r.ok ? r.json() : { url: null }))
       .then((data: { url: string | null }) => {
-        if (!cancelled && data.url) setImageUrl(data.url);
+        if (!canceled && data.url) setImageUrl(data.url);
       })
       .catch(() => {
         // Silent — DiceBear placeholder stays.
       });
     return () => {
-      cancelled = true;
+      canceled = true;
     };
   }, [mbid, name, width]);
   const initial = name.slice(0, 1).toUpperCase();
