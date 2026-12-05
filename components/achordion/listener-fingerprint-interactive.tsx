@@ -32,9 +32,15 @@ import { IconTooltip } from "@/components/ui/icon-tooltip";
 export function ListenerFingerprintInteractive({
   data,
   dim,
+  showEyebrow = true,
 }: {
   data: FingerprintData;
   dim: number;
+  /** When false, suppress the component's own "Listener fingerprint"
+   *  eyebrow + help tooltip (the hover-artist label still renders).
+   *  Lets a host that already has its own heading — e.g. the Rewound
+   *  "Your <year> fingerprint" slide — avoid a duplicate caption. */
+  showEyebrow?: boolean;
 }) {
   const [hoveredIndex, setHoveredIndex] = useState<number | null>(null);
 
@@ -62,6 +68,7 @@ export function ListenerFingerprintInteractive({
   // for inline use on user cards / list rows where there's no room
   // for a 2-line label below the chart.
   const showLabel = dim >= 96;
+  const showEyebrowRow = showLabel && showEyebrow;
 
   return (
     // Width pinned to the chart's dimension so the wrapper doesn't
@@ -80,7 +87,7 @@ export function ListenerFingerprintInteractive({
           USER caption on the profile header so the visual register
           is consistent. Only renders at lg (sm thumbnails skip the
           chrome — the chart itself is the affordance). */}
-      {showLabel && (
+      {showEyebrowRow && (
         <div className="text-muted-foreground inline-flex items-center gap-1 text-[10px] tracking-wide uppercase">
           <span>Listener fingerprint</span>
           <IconTooltip

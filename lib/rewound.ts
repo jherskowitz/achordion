@@ -7,7 +7,7 @@ import {
   getUserTopReleaseGroups,
 } from "@/lib/clients/listenbrainz";
 import { getListenerArchetypes } from "@/lib/listener-archetypes";
-import { getRewoundFingerprint } from "@/lib/rewound-fingerprint";
+import { getListenerFingerprint } from "@/lib/listener-fingerprint";
 import {
   REWOUND_DEGRADED,
   RewoundUnavailableError,
@@ -35,9 +35,10 @@ export async function getRewound(
       settle(getUserTopRecordings(name, "this_year", 5)),
       settle(getUserTopReleaseGroups(name, "this_year", 5)),
       settle(getListeningActivity(name, "this_year")),
-      // Decorative: fail open to empty, never gate or 500 the page.
+      // Decorative: fail open to empty/null, never gate or 500 the page.
       getListenerArchetypes(name).catch(() => []),
-      getRewoundFingerprint(name, year).catch(() => []),
+      // Same glyph as the profile fingerprint, scoped to this year.
+      getListenerFingerprint(name, "this_year").catch(() => null),
     ]);
   const failed: PresenceSource[] = [];
   if (!artists.ok) failed.push("artists");
@@ -53,6 +54,8 @@ export async function getRewound(
     releaseGroups: releaseGroups.value,
     activity: activity.value,
     archetypes,
+    // Genre chips ride along with the fingerprint (no extra fetch).
+    topGenres: fingerprint?.topGenres ?? [],
     fingerprint,
     failed,
   });

@@ -2,6 +2,8 @@ import "server-only";
 
 import { unstable_cache } from "next/cache";
 import { getUserTopArtists } from "@/lib/clients/listenbrainz";
+import type { StatRange } from "@/lib/types/stat-range";
+import { bucketForGenre } from "@/lib/genre-buckets";
 import {
   backfillArtistGenres,
   getArtistGenreCachedSet,
@@ -81,6 +83,12 @@ export interface ListenerFingerprint {
    *  bubble). 5 is enough to read as personality, few enough that
    *  the tooltip fits within the `max-w-[20rem]` IconTooltip cap. */
   topArtists: Array<{ name: string; listenCount: number }>;
+  /** Top broad genre buckets (by summed plays, excluding "other"),
+   *  derived from the same resolved-genre data used to colour the
+   *  wedges. Consumers that only want the glyph ignore it; Rewound
+   *  uses it for its "top genres" chips so it doesn't need a second
+   *  genre pass. */
+  topGenres: string[];
 }
 
 /** Cap on the number of segments. 24 ≈ one segment per 15° — fine
@@ -128,12 +136,13 @@ function paletteColorFromArtistIdentity(
 
 async function computeFingerprint(
   name: string,
+  range: StatRange,
 ): Promise<ListenerFingerprint | null> {
-  // All-time top is the most stable surface; week / month rotate
-  // too quickly to give the glyph a recognisable identity. (We can
-  // expose a per-window variant later if there's demand for "this
-  // year's fingerprint" / "this month's fingerprint" prints.)
-  const artists = await getUserTopArtists(name, "all_time", SEGMENT_COUNT).catch(
+  // All-time top is the most stable surface and the default for the
+  // profile glyph; week / month rotate too quickly to give it a
+  // recognisable identity. Rewound passes `this_year` for a year-
+  // scoped print of the same glyph.
+  const artists = await getUserTopArtists(name, range, SEGMENT_COUNT).catch(
     () => [],
   );
   if (artists.length < 6) return null;
@@ -203,31 +212,48 @@ async function computeFingerprint(
     });
   }
 
+  // Top broad genre buckets by summed plays (excluding "other"),
+  // from the same resolved-genre map that colours the wedges — no
+  // extra fetch. Consumers that only want the glyph ignore it.
+  const genrePlays = new Map<string, number>();
+  for (const a of artists) {
+    const bucket = bucketForGenre(
+      a.artist_mbid ? genres.get(a.artist_mbid) : undefined,
+    );
+    if (bucket === "other") continue;
+    genrePlays.set(bucket, (genrePlays.get(bucket) ?? 0) + a.listen_count);
+  }
+  const topGenres = [...genrePlays.entries()]
+    .sort((x, y) => y[1] - x[1])
+    .slice(0, 5)
+    .map(([bucket]) => bucket);
+
   return {
     segments,
     topArtists: artists.slice(0, 5).map((a) => ({
       name: a.artist_name,
       listenCount: a.listen_count,
     })),
+    topGenres,
   };
 }
 
 export async function getListenerFingerprint(
   name: string,
+  range: StatRange = "all_time",
 ): Promise<ListenerFingerprint | null> {
   if (!name) return null;
-  // `v5` suffix bumps the cache slot — wedge colour now resolves
-  // from each artist's top genre (when cached in
-  // `artist-genre:*`) before falling back to the artist-identity
-  // hash. Stale v4 entries would otherwise lock in the pre-genre
-  // hash colours for 24h after the change. Prior bumps:
+  // `v6` suffix bumps the cache slot — the result now carries a
+  // `topGenres` field AND is keyed per stat range (Rewound reuses
+  // this glyph with `this_year`). Prior bumps:
   //   v1 → v2  hue → palette colour
   //   v2 → v3  topArtistNames → topArtists w/ counts
   //   v3 → v4  segment.artistMbid added for click-through
   //   v4 → v5  colour seeds prefer top genre over artist identity
+  //   v5 → v6  per-range keying + topGenres field
   const cached = unstable_cache(
-    () => computeFingerprint(name),
-    ["listener-fingerprint-v5", name.toLowerCase()],
+    () => computeFingerprint(name, range),
+    ["listener-fingerprint-v6", name.toLowerCase(), range],
     {
       revalidate: 86400,
       tags: [`listener-fingerprint:${name.toLowerCase()}`],

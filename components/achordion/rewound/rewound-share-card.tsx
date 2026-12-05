@@ -56,10 +56,13 @@ export function RewoundShareCard({
 
   return (
     <div className="flex w-full max-w-sm flex-col">
-      <div className="flex flex-col gap-4 rounded-2xl border border-white/15 bg-white/[0.07] p-5 backdrop-blur-sm">
+      <div className="flex flex-col gap-3 rounded-2xl border border-white/15 bg-white/[0.07] p-4 backdrop-blur-sm">
         <div className="flex items-center justify-between">
+          {/* Solid white wordmark — the card sits on a violet gradient,
+              so the brand's violet accent letter would read as a muddy
+              low-contrast blotch here. */}
           <span className="text-lg font-extrabold tracking-tight">
-            achordi<span className="text-violet-300">o</span>n
+            achordion
           </span>
           <span className="text-sm font-extrabold tracking-tight opacity-80">
             {year} REWOUND
@@ -78,6 +81,8 @@ export function RewoundShareCard({
               <Link
                 href={artistHref({ mbid: topArtist.mbid, name: topArtist.name })}
                 prefetch={false}
+                target="_blank"
+                rel="noopener noreferrer"
                 className={`block truncate ${linkCls}`}
               >
                 {topArtist.name}
@@ -96,6 +101,8 @@ export function RewoundShareCard({
                     title: songOfYear.title,
                   })}
                   prefetch={false}
+                  target="_blank"
+                  rel="noopener noreferrer"
                   className={`block truncate ${linkCls}`}
                 >
                   {songOfYear.title}
@@ -103,6 +110,8 @@ export function RewoundShareCard({
                 <Link
                   href={artistHref({ name: songOfYear.artist })}
                   prefetch={false}
+                  target="_blank"
+                  rel="noopener noreferrer"
                   className="mt-0.5 block truncate text-[11.5px] font-medium opacity-70 hover:underline"
                 >
                   {songOfYear.artist}
@@ -122,6 +131,8 @@ export function RewoundShareCard({
                     title: topAlbums[0].title,
                   })}
                   prefetch={false}
+                  target="_blank"
+                  rel="noopener noreferrer"
                   className={`block truncate ${linkCls}`}
                 >
                   {topAlbums[0].title}
@@ -129,6 +140,8 @@ export function RewoundShareCard({
                 <Link
                   href={artistHref({ name: topAlbums[0].artist })}
                   prefetch={false}
+                  target="_blank"
+                  rel="noopener noreferrer"
                   className="mt-0.5 block truncate text-[11.5px] font-medium opacity-70 hover:underline"
                 >
                   {topAlbums[0].artist}
@@ -153,6 +166,8 @@ export function RewoundShareCard({
           <Link
             href={sharePath}
             prefetch={false}
+            target="_blank"
+            rel="noopener noreferrer"
             className="shrink-0 font-semibold text-violet-200 hover:underline"
           >
             {sharePath}
@@ -166,12 +181,12 @@ export function RewoundShareCard({
         </div>
       </div>
 
-      <div className="mt-4 flex flex-col gap-2.5">
+      <div className="mt-3 flex flex-col gap-2">
         <button
           type="button"
           onClick={copyLink}
           aria-label="Copy a link to this Rewound"
-          className="min-h-11 w-full rounded-xl bg-white px-4 py-3.5 text-[15px] font-semibold text-violet-800 pointer-coarse:min-h-12 pointer-coarse:py-4"
+          className="min-h-11 w-full rounded-xl bg-white px-4 py-3 text-[15px] font-semibold text-violet-800 pointer-coarse:min-h-12"
         >
           {copied ? "Link copied ✓" : "Copy link to my Rewound"}
         </button>
@@ -189,7 +204,7 @@ export function RewoundShareCard({
           href={cardPath}
           download={`${name}-rewound-${year}.png`}
           aria-label="Download your Rewound share card as an image"
-          className="flex min-h-11 w-full items-center justify-center rounded-xl bg-white/15 px-4 py-3.5 text-[15px] font-semibold text-white pointer-coarse:min-h-12 pointer-coarse:py-4"
+          className="flex min-h-11 w-full items-center justify-center rounded-xl bg-white/15 px-4 py-3 text-[15px] font-semibold text-white pointer-coarse:min-h-12"
         >
           Download card
         </a>
@@ -197,23 +212,11 @@ export function RewoundShareCard({
           type="button"
           onClick={onRestart}
           aria-label="Watch the Rewound story again from the start"
-          className="min-h-11 w-full rounded-xl bg-white/15 px-4 py-3.5 text-[15px] font-semibold text-white pointer-coarse:min-h-12 pointer-coarse:py-4"
+          className="min-h-11 w-full rounded-xl bg-white/15 px-4 py-3 text-[15px] font-semibold text-white pointer-coarse:min-h-12"
         >
           Watch again
         </button>
       </div>
-
-      <p className="mt-3.5 text-center text-[13px] leading-relaxed opacity-90">
-        See your own year at{" "}
-        <a
-          href="https://achordion.xyz"
-          target="_blank"
-          rel="noopener noreferrer"
-          className="font-semibold text-violet-200 hover:underline"
-        >
-          achordion.xyz
-        </a>
-      </p>
     </div>
   );
 }

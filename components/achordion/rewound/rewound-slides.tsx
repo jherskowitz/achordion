@@ -6,14 +6,15 @@ import {
   recordingHref,
   releaseGroupHref,
 } from "@/lib/entity-links";
-import { GENRE_COLORS } from "@/lib/rewound-fingerprint-core";
+import { CoverArt } from "@/components/achordion/cover-art";
+import { ListenerFingerprintInteractive } from "@/components/achordion/listener-fingerprint-interactive";
+import { caaReleaseGroupUrl } from "@/lib/clients/coverart";
 import type {
   RewoundAlbum,
   RewoundArtist,
   RewoundData,
   RewoundSong,
 } from "@/lib/rewound-core";
-import { RewoundFingerprintCanvas } from "./rewound-fingerprint-canvas";
 
 /**
  * Presentational slides for the Rewound story (slides 1-9; the share
@@ -48,17 +49,22 @@ function RankList({
 function RankRow({
   n,
   count,
+  lead,
   children,
 }: {
   n: number;
   count: number;
+  /** Optional leading element (e.g. a cover thumbnail). When present the
+   *  row centres vertically instead of baseline-aligning. */
+  lead?: React.ReactNode;
   children: React.ReactNode;
 }) {
   return (
-    <li className="flex items-baseline gap-3.5">
+    <li className={`flex gap-3 ${lead ? "items-center" : "items-baseline gap-3.5"}`}>
       <span className="w-5 shrink-0 text-xl font-extrabold tabular-nums opacity-65">
         {n}
       </span>
+      {lead}
       <div className="min-w-0 flex-1">{children}</div>
       <span className="shrink-0 text-sm tabular-nums whitespace-nowrap opacity-80">
         {count.toLocaleString("en-US")}
@@ -273,7 +279,18 @@ export function TopAlbumsSlide({ data }: { data: RewoundData }) {
       <Eyebrow>Your top albums</Eyebrow>
       <RankList>
         {data.topAlbums.map((a, i) => (
-          <RankRow key={`${a.title}-${a.artist}-${i}`} n={i + 1} count={a.plays}>
+          <RankRow
+            key={`${a.title}-${a.artist}-${i}`}
+            n={i + 1}
+            count={a.plays}
+            lead={
+              <CoverArt
+                src={a.mbid ? caaReleaseGroupUrl(a.mbid) : null}
+                alt={`${a.title} cover`}
+                className="size-11 shrink-0 rounded-md"
+              />
+            }
+          >
             <AlbumName album={a} />
           </RankRow>
         ))}
@@ -311,49 +328,34 @@ export function ArchetypeSlide({ data }: { data: RewoundData }) {
 }
 
 export function FingerprintSlide({ data }: { data: RewoundData }) {
-  const segments = data.fingerprint;
-  // Legend: the distinct genre buckets actually present, with their colour.
-  const seen = new Map<string, string>();
-  for (const s of segments) if (!seen.has(s.genre)) seen.set(s.genre, s.color);
-  const legend = [...seen.entries()];
-  const brightest = segments[0] ?? null;
+  // The SAME glyph as the profile page (`<ListenerFingerprintInteractive>`),
+  // scoped to this year — a full radial donut of the year's top artists,
+  // coloured by genre, clickable per wedge. `null` when there isn't
+  // enough listening this year to draw it.
+  const fp = data.fingerprint;
+  const brightest = fp?.topArtists[0] ?? null;
 
   return (
     <div className="flex w-full flex-col items-center gap-4 text-center">
       <Eyebrow>Your {data.year} fingerprint</Eyebrow>
-      {segments.length > 0 ? (
+      {fp ? (
         <>
-          <RewoundFingerprintCanvas
-            segments={segments}
-            label={`Radial chart of ${data.name}'s top ${segments.length} artists this year — each wedge sized by play count and coloured by genre`}
-          />
-          {legend.length > 0 && (
-            <div className="flex flex-wrap justify-center gap-x-3.5 gap-y-1.5 text-xs opacity-90">
-              {legend.map(([genre, color]) => (
-                <span key={genre} className="inline-flex items-center gap-1.5">
-                  <i
-                    aria-hidden="true"
-                    className="inline-block size-2.5 rounded-[2px]"
-                    style={{ backgroundColor: color ?? GENRE_COLORS.other }}
-                  />
-                  {genre}
-                </span>
-              ))}
-            </div>
-          )}
+          {/* dim kept ≤ the narrowest slide content width so the fixed-
+              width glyph never overflows on small phones. */}
+          <ListenerFingerprintInteractive data={fp} dim={224} showEyebrow={false} />
           <p className="max-w-[300px] text-[15px] leading-relaxed opacity-85">
             Each wedge is one of your top artists — its <b>height</b> is how much
             you played them, its <b>colour</b> is their main genre.
             {brightest ? (
               <>
                 {" "}
-                Brightest this year:{" "}
+                Your biggest this year:{" "}
                 <Link
-                  href={artistHref({ name: brightest.artist })}
+                  href={artistHref({ name: brightest.name })}
                   prefetch={false}
                   className={`font-bold ${entityLink}`}
                 >
-                  {brightest.artist}
+                  {brightest.name}
                 </Link>
                 .
               </>
@@ -362,7 +364,7 @@ export function FingerprintSlide({ data }: { data: RewoundData }) {
         </>
       ) : (
         <p className="max-w-[300px] text-[15px] leading-relaxed opacity-85">
-          Not enough genre data to draw your fingerprint this year.
+          Not enough listening this year to draw your fingerprint.
         </p>
       )}
     </div>
