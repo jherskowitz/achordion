@@ -185,18 +185,24 @@ export function RewoundStory({ data }: { data: RewoundData }) {
                   peeking in from the corners give each flat accent slide
                   a bit of depth/texture (from the prototype). Behind the
                   content, non-interactive. The fingerprint slide keeps
-                  its own radial gradient, so it opts out. */}
+                  its own radial gradient, so it opts out.
+
+                  Wrapped in an `inset-0 overflow-hidden` layer: the blobs
+                  sit at negative insets and extend past the slide edges,
+                  which would make each slide's own box report horizontal
+                  overflow (an `overflow-x-hidden` on the SLIDE does NOT
+                  fix that — a clipped absolute descendant still counts
+                  toward scrollWidth; a same-size clipping wrapper does).
+                  The wrapper is exactly slide-sized, so it adds no width
+                  of its own while clipping the bleed. */}
               {s.key !== "fingerprint" && (
-                <>
-                  <span
-                    aria-hidden="true"
-                    className="pointer-events-none absolute -top-14 -right-12 size-56 rounded-full bg-white/50 blur-[2px] [mix-blend-mode:soft-light]"
-                  />
-                  <span
-                    aria-hidden="true"
-                    className="pointer-events-none absolute bottom-10 -left-14 size-40 rounded-full bg-white/35 blur-[2px] [mix-blend-mode:soft-light]"
-                  />
-                </>
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-0 overflow-hidden"
+                >
+                  <span className="absolute -top-14 -right-12 size-56 rounded-full bg-white/50 blur-[2px] [mix-blend-mode:soft-light]" />
+                  <span className="absolute bottom-10 -left-14 size-40 rounded-full bg-white/35 blur-[2px] [mix-blend-mode:soft-light]" />
+                </div>
               )}
               {s.key === "share" ? (
                 <RewoundShareCard data={data} onRestart={() => go(0)} />
