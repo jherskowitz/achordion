@@ -92,7 +92,7 @@ export function PlaylistOwnerToolsMenu({
                 setConfirmDeleteOpen(true);
               }}
               // Destructive tone so the menu item reads as the
-              // dangerous action it is — same colour treatment the
+              // dangerous action it is — same color treatment the
               // rest of the app uses for "remove" / "delete" items.
               className="text-destructive focus:bg-destructive/10 focus:text-destructive"
             >

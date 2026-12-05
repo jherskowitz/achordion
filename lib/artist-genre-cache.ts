@@ -16,12 +16,12 @@ import { getArtist } from "@/lib/clients/musicbrainz";
  * (fire-and-forget backfill) so the call site that triggered the
  * miss isn't blocked by the 1-req/sec MB rate limit. The first
  * render of a given artist's fingerprint slot uses the
- * hash-fallback colour; subsequent renders (after the backfill
- * lands) pick up the genre-based colour.
+ * hash-fallback color; subsequent renders (after the backfill
+ * lands) pick up the genre-based color.
  *
  * Falls through to a no-op when Upstash isn't configured (local
  * dev without REST creds) — the genre map is empty in that mode
- * and callers fall back to whatever default colour they prefer.
+ * and callers fall back to whatever default color they prefer.
  */
 
 export const ARTIST_GENRE_TTL_SECONDS = 90 * 24 * 60 * 60;
@@ -67,7 +67,7 @@ function key(mbid: string): string {
  * containing only the MBIDs that had a cached entry — missing
  * MBIDs are absent from the result so callers can decide their
  * own fallback path (typically: kick off a backfill for the
- * missing set, render with hash-colour for this pass).
+ * missing set, render with hash-color for this pass).
  */
 export async function getArtistTopGenres(
   mbids: string[],
@@ -81,7 +81,7 @@ export async function getArtistTopGenres(
       const v = values[i];
       // Sentinel ("__none__") means MB returned no genre data for
       // this artist — leave the map entry absent so the caller
-      // colour-falls-back to the artist-identity hash, but DO NOT
+      // color-falls-back to the artist-identity hash, but DO NOT
       // treat the missing key as "should be backfilled" (the
       // sentinel is exactly what blocks that re-fetch).
       if (typeof v === "string" && v.length > 0 && v !== UNKNOWN_GENRE_SENTINEL) {
@@ -148,7 +148,7 @@ function pickTopGenreName(
  * Errors per-MBID are swallowed silently — a single bad fetch
  * shouldn't block the rest of the batch. Caller is expected to
  * NOT `await` this; it runs in the background while the current
- * render returns with hash-fallback colours.
+ * render returns with hash-fallback colors.
  */
 export async function backfillArtistGenres(mbids: string[]): Promise<void> {
   if (!redis || mbids.length === 0) return;

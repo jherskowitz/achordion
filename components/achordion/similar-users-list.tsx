@@ -16,7 +16,7 @@ interface SimilarUsersListProps {
  *  taste" misread that comes from displaying LB's raw similarity
  *  field as a percentage — that field is a 0-1 relative ranking
  *  score that even for the most similar listener typically caps
- *  around 0.3-0.4. Tier label + colour is the honest unit. */
+ *  around 0.3-0.4. Tier label + color is the honest unit. */
 function tierFor(index: number, total: number): {
   label: string;
   chipClass: string;

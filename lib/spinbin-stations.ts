@@ -17,7 +17,7 @@ export interface SpinbinStation {
   /** Single-line locator: city + frequency, or "Internet only" / "Satellite", etc. */
   meta: string;
   blurb: string;
-  /** Brand colour hex used for the card tile background. */
+  /** Brand color hex used for the card tile background. */
   color: string;
   /** Hosted XSPF URL — re-fetched on every detail-page load. */
   xspfUrl: string;

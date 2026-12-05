@@ -25,7 +25,7 @@ export interface SpinbinPlaylist {
    * Absolute URL to a playlist-level cover image. Spinbin emits this
    * as `<image>` at the playlist level (above `<trackList>`) — used
    * for station logos. `null` when the feed doesn't carry one, in
-   * which case the UI falls back to the brand-colour tile.
+   * which case the UI falls back to the brand-color tile.
    */
   image: string | null;
   tracks: SpinbinTrack[];

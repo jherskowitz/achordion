@@ -19,13 +19,13 @@ import {
  *   - segment radius (bar height) is relative listen count, square-
  *     rooted to compress the long-tail squash that otherwise leaves
  *     bars 2-24 looking equally short next to a giant bar 1
- *   - segment colour is a deterministic hash of the artist's
- *     identity into Achordion's Parachord-aligned 9-colour palette
+ *   - segment color is a deterministic hash of the artist's
+ *     identity into Achordion's Parachord-aligned 9-color palette
  *     (see `--palette-*` in globals.css), so the same artist
- *     colours the same wedge in everyone's fingerprint AND the
+ *     colors the same wedge in everyone's fingerprint AND the
  *     glyph reads as on-brand against the rest of the app
  *
- * Combined, the bar-height profile + colour distribution make the
+ * Combined, the bar-height profile + color distribution make the
  * glyph recognisable per user at thumbnail size and full size.
  *
  * Stateless: one LB call (`getUserTopArtists`) wrapped in 24h
@@ -40,7 +40,7 @@ import {
  * a getComputedStyle round-trip; if the CSS palette ever changes,
  * update this list in lockstep.
  *
- * Order is the same nine-colour set used by Parachord's sidebar /
+ * Order is the same nine-color set used by Parachord's sidebar /
  * DiceBear avatar backgrounds — keeps the fingerprint visually
  * cohesive with the rest of the Achordion UI.
  */
@@ -59,7 +59,7 @@ const PARACHORD_PALETTE = [
 export interface FingerprintSegment {
   /** 0-1 normalized bar height. Largest bar = 1. */
   height: number;
-  /** Hex colour picked from the Parachord palette via artist hash. */
+  /** Hex color picked from the Parachord palette via artist hash. */
   color: string;
   /** Artist name (for the SVG `<title>` accessibility text and the
    *  interactive hover label). */
@@ -83,7 +83,7 @@ export interface ListenerFingerprint {
    *  the tooltip fits within the `max-w-[20rem]` IconTooltip cap. */
   topArtists: Array<{ name: string; listenCount: number }>;
   /** Top broad genre buckets (by summed plays, excluding "other"),
-   *  derived from the same resolved-genre data used to colour the
+   *  derived from the same resolved-genre data used to color the
    *  wedges. Consumers that only want the glyph ignore it; Rewound
    *  uses it for its "top genres" chips so it doesn't need a second
    *  genre pass. */
@@ -108,18 +108,18 @@ function hashStringFnv1a(input: string): number {
   return hash;
 }
 
-/** Pick a palette colour from a seed string via FNV-1a hash. */
+/** Pick a palette color from a seed string via FNV-1a hash. */
 function paletteColorFromSeed(seed: string): string {
   return PARACHORD_PALETTE[
     hashStringFnv1a(seed) % PARACHORD_PALETTE.length
   ];
 }
 
-/** Wedge colour resolution. Prefers the artist's top genre when
+/** Wedge color resolution. Prefers the artist's top genre when
  *  the genre cache has an entry — same genre across all profiles
- *  hashes to the same colour, which creates a shared visual
+ *  hashes to the same color, which creates a shared visual
  *  vocabulary (two listeners with overlapping indie-rock libraries
- *  see overlapping colour clusters in their fingerprints). Falls
+ *  see overlapping color clusters in their fingerprints). Falls
  *  back to the artist's MBID / name when no genre is cached so
  *  the glyph stays distinct on cold-cache renders.
  */
@@ -159,7 +159,7 @@ async function computeFingerprint(
   if (maxCount === 0) return null;
 
   // Pull the cached top genre per artist (one Upstash MGET) for
-  // genre-coloured wedges. We ALSO check which MBIDs have any
+  // genre-colored wedges. We ALSO check which MBIDs have any
   // cached entry at all (genre OR "no-genre" sentinel) — the
   // distinction matters for backfill: we want to backfill only
   // the MBIDs we've never looked up before, not the ones we've
@@ -220,8 +220,8 @@ async function computeFingerprint(
   }
 
   // Top genres by summed plays, keyed on the SAME specific MusicBrainz
-  // genre string that seeds each wedge's colour (not a broad bucket) —
-  // so the chips name exactly the sub-genres the glyph's colours
+  // genre string that seeds each wedge's color (not a broad bucket) —
+  // so the chips name exactly the sub-genres the glyph's colors
   // represent (a listener sees "chamber pop" / "indie folk", matching
   // the distinct wedge hues, rather than everything flattened to
   // "pop" / "folk"). Artists with no resolved genre contribute no chip.
@@ -255,10 +255,10 @@ export async function getListenerFingerprint(
   // sub-genres instead of broad buckets, so the bump evicts any stale
   // bucketed blob immediately rather than waiting out the 24h window.
   // Prior bumps:
-  //   v1 → v2  hue → palette colour
+  //   v1 → v2  hue → palette color
   //   v2 → v3  topArtistNames → topArtists w/ counts
   //   v3 → v4  segment.artistMbid added for click-through
-  //   v4 → v5  colour seeds prefer top genre over artist identity
+  //   v4 → v5  color seeds prefer top genre over artist identity
   //   v5 → v6  per-range keying + topGenres field
   //   v6 → v7  don't cache outage-nulls (throw propagates, uncached)
   //   v7 → v8  topGenres = specific sub-genres, not broad buckets
