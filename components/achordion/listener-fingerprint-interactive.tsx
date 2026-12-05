@@ -260,7 +260,7 @@ export function ListenerFingerprintInteractive({
                   tap on the wedge does the same). */}
               {tapToReveal ? (
                 // tapToReveal is the Rewound dark-slide context: inherit
-                // the slide's (light) text colour rather than the
+                // the slide's (light) text color rather than the
                 // card-foreground dark that reads as black-on-black here.
                 <Link
                   href={artistHref({

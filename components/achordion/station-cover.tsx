@@ -6,7 +6,7 @@ import { cn } from "@/lib/utils";
 /**
  * Brand-tile cover used on Radio Rewind cards (and the detail-page
  * hero). Renders the station logo when one is available, falls back
- * to the existing colour-tile-with-name treatment when it isn't (or
+ * to the existing color-tile-with-name treatment when it isn't (or
  * when the image 404s on load — Spinbin is rolling out logos
  * incrementally per station).
  *
@@ -32,7 +32,7 @@ export function StationCover({
   textColor: string;
   /**
    * URL to the station logo. When null/empty/404, the component
-   * falls back to the brand-colour tile with the station name.
+   * falls back to the brand-color tile with the station name.
    */
   image?: string | null;
   className?: string;
@@ -51,7 +51,7 @@ export function StationCover({
         {/* Logos are SVG/PNG hosted on jherskowitz.github.io. We bypass
             next/image deliberately — these are tiny, already-optimised
             assets and we want a synchronous onError to swap to the
-            colour-tile fallback rather than a blank placeholder. */}
+            color-tile fallback rather than a blank placeholder. */}
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
           src={image}

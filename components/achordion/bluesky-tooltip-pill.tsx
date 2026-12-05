@@ -14,7 +14,7 @@ interface Props {
 /**
  * Bluesky butterfly logo. Inline SVG so we don't depend on a remote
  * favicon (Google's s2 service caches a stale glyph for bsky.app)
- * and so the icon inherits text colour for tinting via Tailwind.
+ * and so the icon inherits text color for tinting via Tailwind.
  *
  * Path lifted from Bluesky's public brand assets (Logo_Notext.svg).
  */

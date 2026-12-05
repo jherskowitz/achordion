@@ -6,7 +6,7 @@ export const metadata = { title: "Donate" };
 // See app/(content)/layout.tsx for the static-rendering rationale.
 export const revalidate = 86400;
 
-// Shared inline-link colour with the about page — sky-500/-400 reads
+// Shared inline-link color with the about page — sky-500/-400 reads
 // well on the page background in both light and dark modes.
 const LINK_CLASS =
   "text-sky-600 hover:text-sky-700 dark:text-sky-400 dark:hover:text-sky-300 hover:underline underline-offset-4";

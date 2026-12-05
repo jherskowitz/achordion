@@ -4,7 +4,7 @@
  * read the playlist-level `<image>` element). When a logo lands at
  * the predicted URL the grid picks it up automatically; when it
  * doesn't (404) `<StationCover>`'s onError swap restores the
- * brand-colour tile fallback.
+ * brand-color tile fallback.
  *
  * Detail-page consumers should use `playlist.image` from the parsed
  * XSPF instead — that's authoritative when present.

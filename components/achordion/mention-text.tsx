@@ -7,9 +7,9 @@ import { parseMentions } from "@/lib/mentions";
  *
  * Returns a Fragment of React nodes — wrap in your own `<p>` /
  * `<blockquote>` per surface so the typography stays
- * caller-controlled. The links inherit colour from the
+ * caller-controlled. The links inherit color from the
  * surrounding type (`text-foreground hover:underline`); the
- * fallback colour matches the surrounding emphasis.
+ * fallback color matches the surrounding emphasis.
  */
 export function MentionText({ text }: { text: string }) {
   const segments = parseMentions(text);

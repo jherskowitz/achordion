@@ -1,8 +1,8 @@
 /**
- * Pick a readable foreground colour for the Spinbin brand tile so
+ * Pick a readable foreground color for the Spinbin brand tile so
  * light / medium hues (e.g. WPRB orange) get black text instead of
  * white. Quick perceptual luminance check — close enough for a
- * two-colour decision. Shared between the grid card and the
+ * two-color decision. Shared between the grid card and the
  * rewind detail-page hero.
  */
 export function tileTextColor(hex: string): string {

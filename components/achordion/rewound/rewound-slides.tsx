@@ -19,7 +19,7 @@ import type {
 /**
  * Presentational slides for the Rewound story (slides 1-9; the share
  * card is its own file). Each is a full-bleed panel with a committed
- * accent colour. Every artist / song / album name is a click target
+ * accent color. Every artist / song / album name is a click target
  * via the entity-link helpers (AGENTS rule #1), and every song / album
  * row shows its artist name.
  */
@@ -330,7 +330,7 @@ export function ArchetypeSlide({ data }: { data: RewoundData }) {
 export function FingerprintSlide({ data }: { data: RewoundData }) {
   // The SAME glyph as the profile page (`<ListenerFingerprintInteractive>`),
   // scoped to this year — a full radial donut of the year's top artists,
-  // coloured by genre, clickable per wedge. `null` when there isn't
+  // colored by genre, clickable per wedge. `null` when there isn't
   // enough listening this year to draw it.
   const fp = data.fingerprint;
   const brightest = fp?.topArtists[0] ?? null;
@@ -350,7 +350,7 @@ export function FingerprintSlide({ data }: { data: RewoundData }) {
           />
           <p className="max-w-[300px] text-[15px] leading-relaxed opacity-85">
             Each wedge is one of your top artists — its <b>height</b> is how much
-            you played them, its <b>colour</b> is their main genre.
+            you played them, its <b>color</b> is their main genre.
             {brightest ? (
               <>
                 {" "}

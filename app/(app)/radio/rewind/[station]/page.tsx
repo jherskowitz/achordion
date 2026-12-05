@@ -75,7 +75,7 @@ export default async function RewindStationPage({ params }: PageProps) {
           // Prefer the playlist-level <image> Spinbin emits in the
           // XSPF; fall back to the predictable logos/<id>.svg URL for
           // older feeds that pre-date the playlist <image> rollout.
-          // <StationCover> swaps to the brand-colour tile if both
+          // <StationCover> swaps to the brand-color tile if both
           // 404, matching the previous behaviour.
           image={playlist?.image ?? stationLogoUrl(station.id)}
           className="aspect-square w-full max-w-[280px] rounded-2xl sm:max-w-none"

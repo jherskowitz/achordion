@@ -30,7 +30,7 @@ type SlideTone = "light" | "dark";
 
 interface SlideDef {
   key: string;
-  /** Inline background (the committed saturated per-slide colour). */
+  /** Inline background (the committed saturated per-slide color). */
   background: string;
   tone: SlideTone;
   render: (data: RewoundData) => React.ReactNode;

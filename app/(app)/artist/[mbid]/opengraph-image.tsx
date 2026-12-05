@@ -75,7 +75,7 @@ export default async function ArtistOg({ params }: OgProps) {
             // Hero photo when Wikidata / fanart.tv produced one;
             // DiceBear shapes seeded by MBID otherwise — mirrors the
             // in-app <ArtistAvatar> fallback so an artist who shows
-            // up as a coloured shape in the app shows up as the
+            // up as a colored shape in the app shows up as the
             // same shape on shared links. PNG variant required for
             // satori (the SVG variant doesn't render reliably under
             // next/og — same reason the user OG uses PNG too).
