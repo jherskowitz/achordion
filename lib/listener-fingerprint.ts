@@ -3,7 +3,6 @@ import "server-only";
 import { unstable_cache } from "next/cache";
 import { getUserTopArtists } from "@/lib/clients/listenbrainz";
 import type { StatRange } from "@/lib/types/stat-range";
-import { bucketForGenre } from "@/lib/genre-buckets";
 import {
   backfillArtistGenres,
   getArtistGenreCachedSet,
@@ -220,21 +219,22 @@ async function computeFingerprint(
     });
   }
 
-  // Top broad genre buckets by summed plays (excluding "other"),
-  // from the same resolved-genre map that colours the wedges — no
-  // extra fetch. Consumers that only want the glyph ignore it.
+  // Top genres by summed plays, keyed on the SAME specific MusicBrainz
+  // genre string that seeds each wedge's colour (not a broad bucket) —
+  // so the chips name exactly the sub-genres the glyph's colours
+  // represent (a listener sees "chamber pop" / "indie folk", matching
+  // the distinct wedge hues, rather than everything flattened to
+  // "pop" / "folk"). Artists with no resolved genre contribute no chip.
   const genrePlays = new Map<string, number>();
   for (const a of artists) {
-    const bucket = bucketForGenre(
-      a.artist_mbid ? genres.get(a.artist_mbid) : undefined,
-    );
-    if (bucket === "other") continue;
-    genrePlays.set(bucket, (genrePlays.get(bucket) ?? 0) + a.listen_count);
+    const genre = a.artist_mbid ? genres.get(a.artist_mbid) : undefined;
+    if (!genre) continue;
+    genrePlays.set(genre, (genrePlays.get(genre) ?? 0) + a.listen_count);
   }
   const topGenres = [...genrePlays.entries()]
     .sort((x, y) => y[1] - x[1])
     .slice(0, 5)
-    .map(([bucket]) => bucket);
+    .map(([genre]) => genre);
 
   return {
     segments,
@@ -251,18 +251,20 @@ export async function getListenerFingerprint(
   range: StatRange = "all_time",
 ): Promise<ListenerFingerprint | null> {
   if (!name) return null;
-  // `v7` suffix bumps the cache slot — `computeFingerprint` no longer
-  // caches an outage-induced null, and the bump also evicts any stale
-  // null a prior outage already froze. Prior bumps:
+  // `v8` suffix bumps the cache slot — `topGenres` now holds specific
+  // sub-genres instead of broad buckets, so the bump evicts any stale
+  // bucketed blob immediately rather than waiting out the 24h window.
+  // Prior bumps:
   //   v1 → v2  hue → palette colour
   //   v2 → v3  topArtistNames → topArtists w/ counts
   //   v3 → v4  segment.artistMbid added for click-through
   //   v4 → v5  colour seeds prefer top genre over artist identity
   //   v5 → v6  per-range keying + topGenres field
   //   v6 → v7  don't cache outage-nulls (throw propagates, uncached)
+  //   v7 → v8  topGenres = specific sub-genres, not broad buckets
   const cached = unstable_cache(
     () => computeFingerprint(name, range),
-    ["listener-fingerprint-v7", name.toLowerCase(), range],
+    ["listener-fingerprint-v8", name.toLowerCase(), range],
     {
       revalidate: 86400,
       tags: [`listener-fingerprint:${name.toLowerCase()}`],
