@@ -342,7 +342,12 @@ export function FingerprintSlide({ data }: { data: RewoundData }) {
         <>
           {/* dim kept ≤ the narrowest slide content width so the fixed-
               width glyph never overflows on small phones. */}
-          <ListenerFingerprintInteractive data={fp} dim={224} showEyebrow={false} />
+          <ListenerFingerprintInteractive
+            data={fp}
+            dim={224}
+            showEyebrow={false}
+            tapToReveal
+          />
           <p className="max-w-[300px] text-[15px] leading-relaxed opacity-85">
             Each wedge is one of your top artists — its <b>height</b> is how much
             you played them, its <b>colour</b> is their main genre.

@@ -33,6 +33,7 @@ export function ListenerFingerprintInteractive({
   data,
   dim,
   showEyebrow = true,
+  tapToReveal = false,
 }: {
   data: FingerprintData;
   dim: number;
@@ -41,6 +42,15 @@ export function ListenerFingerprintInteractive({
    *  Lets a host that already has its own heading — e.g. the Rewound
    *  "Your <year> fingerprint" slide — avoid a duplicate caption. */
   showEyebrow?: boolean;
+  /** Opt-in touch affordance. On coarse-pointer devices there is no
+   *  hover, so the artist label never appears. When true, the FIRST tap
+   *  on a wedge reveals that artist in the centre label (instead of
+   *  navigating); a SECOND tap on the same wedge — or a tap on the
+   *  revealed name — follows the link. Default false keeps the profile
+   *  glyph's tap-opens-artist behaviour unchanged; the phone-first
+   *  Rewound slide opts in. Fine-pointer (hover) behaviour is untouched
+   *  either way. */
+  tapToReveal?: boolean;
 }) {
   const [hoveredIndex, setHoveredIndex] = useState<number | null>(null);
 
@@ -183,6 +193,22 @@ export function ListenerFingerprintInteractive({
               key={i}
               href={artistHref({ mbid: seg.artistMbid, name: seg.artistName })}
               aria-label={`${seg.artistName} · ${seg.listenCount.toLocaleString()} plays`}
+              onClick={(e) => {
+                // Touch-only reveal: first tap shows the artist in the
+                // centre label, second tap (now the revealed wedge) lets
+                // the link navigate. Fine-pointer devices already have
+                // the wedge hovered at click time, so this never fires
+                // for them — the coarse-pointer gate makes that explicit.
+                if (
+                  tapToReveal &&
+                  hoveredIndex !== i &&
+                  typeof window !== "undefined" &&
+                  window.matchMedia?.("(pointer: coarse)").matches
+                ) {
+                  e.preventDefault();
+                  setHoveredIndex(i);
+                }
+              }}
             >
               <path
                 d={d}
@@ -223,19 +249,42 @@ export function ListenerFingerprintInteractive({
         // hint and the 2-line hovered artist state — without the
         // pin, the donut shifts ~3px on hover-in / hover-out.
         <div className="min-h-[32px] text-center text-xs leading-tight">
-          {hoveredIsInteractive && (
+          {hoveredIsInteractive ? (
             <>
               {/* `w-full truncate` (no max-w) so the artist name
                   fills the chart-width container exactly — names
                   longer than the chart get ellipsised in place
-                  without nudging the wrapper wider. */}
-              <p className="text-foreground w-full truncate font-medium">
-                {hovered!.artistName}
-              </p>
+                  without nudging the wrapper wider. In tap-to-reveal
+                  mode the name is itself a link, so a touch user can
+                  tap the revealed name to open the artist (the second
+                  tap on the wedge does the same). */}
+              {tapToReveal ? (
+                <Link
+                  href={artistHref({
+                    mbid: hovered!.artistMbid,
+                    name: hovered!.artistName,
+                  })}
+                  className="text-foreground block w-full truncate font-medium underline-offset-2 hover:underline"
+                >
+                  {hovered!.artistName}
+                </Link>
+              ) : (
+                <p className="text-foreground w-full truncate font-medium">
+                  {hovered!.artistName}
+                </p>
+              )}
               <p className="text-muted-foreground mt-0.5">
                 {hovered!.listenCount.toLocaleString()} plays
               </p>
             </>
+          ) : (
+            // Idle hint, touch only — fine-pointer users discover the
+            // label by hovering, so they never need it.
+            tapToReveal && (
+              <p className="text-muted-foreground hidden pointer-coarse:block">
+                Tap a wedge to see the artist
+              </p>
+            )
           )}
         </div>
       )}
