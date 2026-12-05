@@ -9,7 +9,7 @@ import { IconTooltip } from "@/components/ui/icon-tooltip";
  * Renders 0–3 small personality tags ("Night owl", "Same-thing-on-
  * repeat", "Discoverer", etc.) below the bio. Each chip carries a
  * `title` attribute with the underlying signal ("Top 100 tracks are
- * heavily skewed (Gini 0.71) — a few favourites dominate.") so a
+ * heavily skewed (Gini 0.71) — a few favorites dominate.") so a
  * hover reveals what the math says.
  *
  * Gates on its own `listener-archetypes` flag, separate from

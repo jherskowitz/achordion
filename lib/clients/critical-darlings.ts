@@ -94,11 +94,11 @@ function cleanHtml(html: string): string {
 export function parseCriticsPickTitle(
   raw: string,
 ): { title: string; artist: string } | null {
-  const normalised = raw.replace(/\s+/g, " ").trim();
-  const idx = normalised.lastIndexOf(" by ");
+  const normalized = raw.replace(/\s+/g, " ").trim();
+  const idx = normalized.lastIndexOf(" by ");
   if (idx <= 0) return null;
-  const title = normalised.substring(0, idx).trim();
-  const artist = normalised.substring(idx + 4).trim();
+  const title = normalized.substring(0, idx).trim();
+  const artist = normalized.substring(idx + 4).trim();
   if (!title || !artist) return null;
   return { title, artist };
 }

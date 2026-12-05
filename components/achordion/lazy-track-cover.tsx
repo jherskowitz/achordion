@@ -84,20 +84,20 @@ export function LazyTrackCover({
     // only fetch for the MBID; let those proceed (still limiter-capped).
     if (!initialSrc && !inView) return;
 
-    let cancelled = false;
+    let canceled = false;
     const params = new URLSearchParams({ artist, title });
     if (album) params.set("album", album);
     if (recordingMbid) params.set("mbid", recordingMbid);
     // Route through the page-wide limiter so a fast scroll can't open
     // dozens of cover requests at once.
     limitCoverFetch(() => {
-      if (cancelled) return Promise.resolve({ url: null, mbid: null });
+      if (canceled) return Promise.resolve({ url: null, mbid: null });
       return fetch(`/api/track-cover?${params}`).then((r) =>
         r.ok ? r.json() : { url: null, mbid: null },
       );
     })
       .then((data: { url: string | null; mbid: string | null }) => {
-        if (cancelled) return;
+        if (canceled) return;
         // /api/track-cover now resolves the iTunes→Deezer catalog itself
         // when CAA comes up empty, so `data.url` is already the best cover
         // (CAA or catalog) — no separate /api/album-cover round-trip needed.
@@ -108,7 +108,7 @@ export function LazyTrackCover({
         // Silent — CoverArt placeholder stays.
       });
     return () => {
-      cancelled = true;
+      canceled = true;
     };
   }, [artist, title, album, recordingMbid, initialSrc, inView]);
 

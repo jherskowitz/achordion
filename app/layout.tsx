@@ -96,7 +96,7 @@ export default function RootLayout({
             click navigates straight into Parachord instead of opening
             a parachord.com tab. Middle-click / cmd-click / mobile
             all keep the HTTPS form so share / new-tab / fallback
-            UX is unchanged. See component for the full behaviour
+            UX is unchanged. See component for the full behavior
             matrix. */}
         <ParachordLinkRewriter />
         {/* Vercel Web Analytics — privacy-focused (no cookies, no

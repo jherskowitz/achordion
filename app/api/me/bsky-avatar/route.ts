@@ -20,7 +20,7 @@ import { getBskyDisplayProfile } from "@/lib/bsky-display";
  *   - Bluesky's AppView is unreachable.
  *
  * The header's `useQuery` falls back to the session's `user.image`
- * field in any of those cases — identical to today's behaviour
+ * field in any of those cases — identical to today's behavior
  * before this endpoint existed.
  *
  * No-cache headers because the flag, link, and Bluesky-side avatar

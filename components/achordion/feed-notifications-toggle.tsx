@@ -31,7 +31,7 @@ import { FEED_NOTIFICATIONS_STORAGE_KEY } from "@/lib/use-feed-notifications";
  * fire-from-the-tab; the server doesn't push).
  */
 export function FeedNotificationsToggle() {
-  // Lazy-initialise to avoid SSR/hydration mismatch — `Notification`
+  // Lazy-initialize to avoid SSR/hydration mismatch — `Notification`
   // and `localStorage` only exist in the browser.
   const [supported, setSupported] = useState(true);
   const [permission, setPermission] =

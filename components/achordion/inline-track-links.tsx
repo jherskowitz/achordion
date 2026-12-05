@@ -96,7 +96,7 @@ export function InlineTrackLinks({
     refetchOnWindowFocus: false,
   });
 
-  // Click-outside + Escape to close. Standard popover behaviour —
+  // Click-outside + Escape to close. Standard popover behavior —
   // without it, a row's open popover stays mounted indefinitely
   // and obscures adjacent content. Listener is only attached while
   // open so the no-op case stays cheap.

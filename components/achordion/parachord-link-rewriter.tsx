@@ -19,7 +19,7 @@ import { preferredParachordHref } from "@/lib/use-parachord-presence";
  * emit the canonical HTTPS form, and the page transparently routes
  * straight into the desktop app at click time when possible.
  *
- * Behaviour matrix:
+ * Behavior matrix:
  *   - Desktop, WS confirmed → preventDefault + navigate to
  *     `parachord://`. No browser tab is opened, no parachord.com
  *     page-load round-trip. The user clicked Play; the app plays.
@@ -40,7 +40,7 @@ export function ParachordLinkRewriter() {
   useEffect(() => {
     function handler(event: MouseEvent) {
       // Only rewrite plain left-clicks. Middle / aux / modified
-      // clicks all keep default behaviour so "open in new tab" and
+      // clicks all keep default behavior so "open in new tab" and
       // friends route through the parachord.com fallback page.
       if (event.button !== 0) return;
       if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) {

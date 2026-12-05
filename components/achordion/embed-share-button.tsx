@@ -113,7 +113,7 @@ export function EmbedShareButton({
       <DialogTrigger
         render={
           // No `nativeButton={false}` — Base UI's Button only
-          // honours that flag when there's a `render` prop supplying
+          // honors that flag when there's a `render` prop supplying
           // a non-<button> element. Without one (as here, inside
           // DialogTrigger's own render slot), setting it to false
           // made Base UI warn on every render, which the e2e

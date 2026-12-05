@@ -49,7 +49,7 @@ export function StationCover({
         aria-hidden
       >
         {/* Logos are SVG/PNG hosted on jherskowitz.github.io. We bypass
-            next/image deliberately — these are tiny, already-optimised
+            next/image deliberately — these are tiny, already-optimized
             assets and we want a synchronous onError to swap to the
             colour-tile fallback rather than a blank placeholder. */}
         {/* eslint-disable-next-line @next/next/no-img-element */}

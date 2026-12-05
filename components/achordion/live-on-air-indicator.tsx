@@ -60,7 +60,7 @@ export function LiveOnAirIndicator({
   );
 
   useEffect(() => {
-    let cancelled = false;
+    let canceled = false;
     let timer: number | null = null;
     // Track which cadence the timer is currently running at so we can
     // skip pointless restarts when the listen state stays the same.
@@ -71,7 +71,7 @@ export function LiveOnAirIndicator({
     let lastPollAt = 0;
 
     async function poll() {
-      if (cancelled) return;
+      if (canceled) return;
       if (typeof document !== "undefined" && document.hidden) return;
       lastPollAt = Date.now();
       try {
@@ -83,7 +83,7 @@ export function LiveOnAirIndicator({
         const data = (await res.json()) as {
           listen: PlayingNowListen | null;
         };
-        if (cancelled) return;
+        if (canceled) return;
         const newKey = keyOf(data.listen);
         if (newKey !== lastTrackKeyRef.current) {
           lastTrackKeyRef.current = newKey;
@@ -138,7 +138,7 @@ export function LiveOnAirIndicator({
     // tick. Cooldown keeps a click-heavy session from hammering
     // the endpoint.
     function onInteraction() {
-      if (cancelled) return;
+      if (canceled) return;
       if (typeof document !== "undefined" && document.hidden) return;
       if (Date.now() - lastPollAt < INTERACTION_POLL_COOLDOWN_MS) return;
       void poll();
@@ -157,7 +157,7 @@ export function LiveOnAirIndicator({
     document.addEventListener("pointerdown", onInteraction, { passive: true });
     document.addEventListener("keydown", onInteraction);
     return () => {
-      cancelled = true;
+      canceled = true;
       stop();
       document.removeEventListener("visibilitychange", onVisibility);
       window.removeEventListener("focus", onInteraction);

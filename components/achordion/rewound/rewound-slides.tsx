@@ -55,7 +55,7 @@ function RankRow({
   n: number;
   count: number;
   /** Optional leading element (e.g. a cover thumbnail). When present the
-   *  row centres vertically instead of baseline-aligning. */
+   *  row centers vertically instead of baseline-aligning. */
   lead?: React.ReactNode;
   children: React.ReactNode;
 }) {

@@ -128,9 +128,9 @@ export const SECTIONS = {
     eyebrow: "Explore · Weekly",
     title: "Weekly Jams",
     subtitle:
-      "A fresh playlist of familiar favourites, refreshed every week by ListenBrainz.",
+      "A fresh playlist of familiar favorites, refreshed every week by ListenBrainz.",
     description:
-      "A fresh playlist of familiar favourites, refreshed every week by ListenBrainz.",
+      "A fresh playlist of familiar favorites, refreshed every week by ListenBrainz.",
     alt: "Weekly Jams on Achordion",
   },
   "explore/weekly-exploration": {

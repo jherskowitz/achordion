@@ -148,7 +148,7 @@ export function normalizeStreamingUrl(url: string): string | null {
   }
 }
 
-// ─── Categorisation helpers ────────────────────────────────────────
+// ─── Categorization helpers ────────────────────────────────────────
 // The artist page splits external links across three locations
 // (streaming row under the title, social row in the bio block, leftover
 // reference links in the sidebar) — the predicates below make that
@@ -208,7 +208,7 @@ function isSocial(link: ArtistExternalLink): boolean {
   return SOCIAL_HOST_FRAGMENTS.some((h) => u.includes(h));
 }
 
-export interface CategorisedLinks {
+export interface CategorizedLinks {
   streaming: ArtistExternalLink[];
   social: ArtistExternalLink[];
   other: ArtistExternalLink[];
@@ -223,9 +223,9 @@ export interface CategorisedLinks {
  * Streaming wins ties — a `bandcamp.com` URL typed as
  * "official homepage" should still land in the streaming row.
  */
-export function categoriseLinks(
+export function categorizeLinks(
   links: ArtistExternalLink[],
-): CategorisedLinks {
+): CategorizedLinks {
   const streaming: ArtistExternalLink[] = [];
   const social: ArtistExternalLink[] = [];
   const other: ArtistExternalLink[] = [];
@@ -327,7 +327,7 @@ export function tooltipLabel(link: ArtistExternalLink): string {
  * don't need an extra fallback path. Empty string for malformed URLs
  * (the `<img>` shows the browser's broken-image glyph then).
  *
- * Per-tenant subdomains (Bandcamp et al.) are normalised to their
+ * Per-tenant subdomains (Bandcamp et al.) are normalized to their
  * canonical service domain by `faviconUrl` in lib/favicon.ts — see
  * there for the rewrite rules. This function only adapts the URL →
  * host lookup.

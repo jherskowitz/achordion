@@ -150,7 +150,7 @@ export const KNOWN_FLAGS: ReadonlyArray<FlagDefinition> = [
     id: "listener-milestones",
     label: "Listener milestone chips",
     description:
-      "Profile-page chips quantifying lifetime listening behaviour — total plays, distinct artists, current streak, listening-since year. Surfaces below the bio next to the archetype chips.",
+      "Profile-page chips quantifying lifetime listening behavior — total plays, distinct artists, current streak, listening-since year. Surfaces below the bio next to the archetype chips.",
   },
   {
     id: "mentions",

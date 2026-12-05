@@ -98,7 +98,7 @@ export async function UserPageHeader({ name }: { name: string }) {
     <header className="border-border/60 border-b">
       <div className="mx-auto max-w-7xl px-4 pt-10 pb-0 sm:px-6">
         <div className="relative flex flex-col items-start gap-4 pb-6 sm:flex-row sm:items-start sm:gap-6">
-          {/* Avatar offset down on sm+ so its centre aligns with the
+          {/* Avatar offset down on sm+ so its center aligns with the
               username row rather than the "LISTENBRAINZ USER" eyebrow
               above it. The offset roughly matches the eyebrow's
               line-height + gap. */}

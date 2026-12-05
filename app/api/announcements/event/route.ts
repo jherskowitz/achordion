@@ -95,7 +95,7 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
 
   // No Redis configured (local dev without Upstash) — accept silently
   // so the desktop client doesn't get errors during development. The
-  // event is dropped on the floor, which is the right behaviour for a
+  // event is dropped on the floor, which is the right behavior for a
   // best-effort telemetry path.
   if (!redis) {
     return NextResponse.json({ ok: true, recorded: false }, { headers: NO_STORE });

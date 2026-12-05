@@ -112,18 +112,18 @@ export async function OdesliLinks({
     }
     // Mirror the legacy MB-merge step for non-MBID callers.
     for (const mb of mbStreamingLinks) {
-      const normalised = normalizeStreamingUrl(mb.url);
-      if (!normalised) continue;
+      const normalized = normalizeStreamingUrl(mb.url);
+      if (!normalized) continue;
       let hostname: string;
       try {
-        hostname = new URL(normalised).hostname.toLowerCase();
+        hostname = new URL(normalized).hostname.toLowerCase();
       } catch {
         continue;
       }
       const dup = items.some((it) => hostname.includes(it.host));
       if (dup) continue;
       items.push({
-        url: normalised,
+        url: normalized,
         label: tooltipLabel(mb),
         host: hostname.replace(/^(www|m|open|music|web|en)\./, ""),
       });

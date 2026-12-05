@@ -1,5 +1,5 @@
 /**
- * Pure host-normalisation helpers. Lives outside `lib/track-links-
+ * Pure host-normalization helpers. Lives outside `lib/track-links-
  * store.ts` (which is `server-only` for Upstash) so client components
  * can import these too — `<StreamingLinksRow>` uses `canonicalHost`
  * to dedupe a server-seeded MB tile against a client-fetched Odesli

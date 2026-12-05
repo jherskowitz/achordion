@@ -55,7 +55,7 @@ const NO_STORE: Record<string, string> = {
 const ACHORDION_ORIGIN = "https://achordion.xyz";
 
 /** Public entity types we expose canonical routes for. `album` and
- *  `track` are aliases that get normalised to their canonical names. */
+ *  `track` are aliases that get normalized to their canonical names. */
 type EntityType = "artist" | "release-group" | "recording" | "playlist";
 
 const TYPE_ALIASES: Record<string, EntityType> = {

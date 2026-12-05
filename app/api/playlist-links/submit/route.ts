@@ -122,7 +122,7 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
   // upstream data fresh) and the page path itself, so the new
   // "Listen on" row appears on the next visit without waiting for
   // the s-maxage=3600 / swr=86400 edge window. Mirrors the
-  // track-links/submit behaviour.
+  // track-links/submit behavior.
   if (recorded) {
     revalidateTag(`lb:playlist:${parsed.data.mbid}`, "max");
     revalidatePath(`/playlist/${parsed.data.mbid}`);

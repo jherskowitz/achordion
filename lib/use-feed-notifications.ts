@@ -39,7 +39,7 @@ function isOptedIn(): boolean {
 }
 
 export function useFeedNotifications(unreadCount: number | undefined) {
-  // Previous count across renders. Initialised lazily on the first
+  // Previous count across renders. Initialized lazily on the first
   // real reading so we don't fire on the boot transition from
   // undefined → N.
   const prevCountRef = useRef<number | null>(null);
@@ -68,10 +68,10 @@ export function useFeedNotifications(unreadCount: number | undefined) {
         : `${delta} new on your Achordion feed`;
     try {
       // `renotify: true` is omitted because it isn't in the current
-      // DOM lib types even though browsers honour it; without it the
+      // DOM lib types even though browsers honor it; without it the
       // OS still re-surfaces the notification when the body text
       // differs (which it does — the delta count changes), so the
-      // user-visible behaviour is the same in practice.
+      // user-visible behavior is the same in practice.
       const n = new Notification(title, {
         body: "Tap to open your feed.",
         // Single-slot tag — if a previous notification is still

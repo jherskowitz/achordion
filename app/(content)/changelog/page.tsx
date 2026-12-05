@@ -33,7 +33,7 @@ const ENTRIES: ChangelogEntry[] = [
     highlights: [
       "The “where to listen” row (Spotify / Apple Music / Tidal / …) now appears on many more tracks. MusicBrainz often files the same song under two different IDs — a single and its album version — so links attached to one used to be invisible on the other. Achordion now bridges them by exact artist + title (and by shared recording ID when available), so links you'd previously miss just show up. Covers, remixes, and live versions are kept deliberately separate, so you never get sent to the wrong one.",
       "When you play something in Parachord (desktop or Android), the listen now remembers the exact source you streamed from. On your Listens, the link row jumps straight there — and fills in the other services even when our usual lookup comes up empty.",
-      "Album art now fades in smoothly from its placeholder instead of briefly flashing an empty grey box while it loads.",
+      "Album art now fades in smoothly from its placeholder instead of briefly flashing an empty gray box while it loads.",
     ],
   },
   {
@@ -44,7 +44,7 @@ const ENTRIES: ChangelogEntry[] = [
       "Entity pages (artist / album / track / charts) now paint the header first and stream the rest of the page in behind it, and they stay edge-cached for 6 hours instead of 1 — so the next time you or anyone else opens a page, it loads basically instantly. Listener counts and other stats load off the main render path, so the page content shows up without waiting on them.",
       "Cover art no longer flashes an empty frame while it loads — the placeholder now sits behind the image and the artwork fades in over it, and a transient hiccup fetching a cover retries once instead of leaving a blank tile.",
       "Long lists of tracks only fetch the covers for the rows actually on screen (and cap how many load at once), so listen / loved / chart pages scroll smoothly instead of hammering the network the moment they open.",
-      "When MusicBrainz, ListenBrainz, or the streaming-link resolver is slow or rate-limiting us, pages now degrade gracefully instead of erroring — every outbound call has a timeout and a deadline, we honour “Retry-After” and back off, and a blip in our own rate limiter fails open rather than taking the whole site down. The net effect for you: far fewer of the occasional 500 / 503 / 504 pages that used to appear when an upstream service had a bad moment.",
+      "When MusicBrainz, ListenBrainz, or the streaming-link resolver is slow or rate-limiting us, pages now degrade gracefully instead of erroring — every outbound call has a timeout and a deadline, we honor “Retry-After” and back off, and a blip in our own rate limiter fails open rather than taking the whole site down. The net effect for you: far fewer of the occasional 500 / 503 / 504 pages that used to appear when an upstream service had a bad moment.",
     ],
   },
   {
@@ -121,12 +121,12 @@ const ENTRIES: ChangelogEntry[] = [
       "Find your Bluesky friends on Achordion. Once you link, a new section in Settings surfaces the people you follow on Bluesky who've also linked their Achordion profile. Click through to their listening.",
       "Opt-in browser notifications when there's new activity on your feed. Toggle on under Settings → Feed notifications; pings only while an Achordion tab is open in your browser, never asks for permission unprompted, single-slot so a quiet stretch doesn't pile up a stack.",
       "Followers, Following, and Similar Users now use the same richer card: avatar, username, a “Currently into: artist 1, artist 2 & artist 3” line pulled from their last month of listening, plus their live on-air widget when they're playing. Similar Users gets tier chips (Highly / Similar / Somewhat similar) instead of a raw percentage, and the card click-target deep-links to their stats tab.",
-      "Profile header reorganised so the currently-playing track sits right under the username — reads as part of the user's identity, not as a trailing footnote. Listen-along pill hugs the song info instead of floating to the right edge.",
+      "Profile header reorganized so the currently-playing track sits right under the username — reads as part of the user's identity, not as a trailing footnote. Listen-along pill hugs the song info instead of floating to the right edge.",
       "Activity feed thanks now embed the playable thanked track inline, so a thanked pin spreads to your followers with the song intact.",
       "Stats page: All-time filter wired up correctly. The “All time” tab now actually loads all-time data (was silently falling back to last year).",
       "Mobile layout pass: profile-header Follow button stays pinned to the top-right corner so it's reachable without scrolling, radio-station popover no longer flows off the screen, pin-card kebab + favicons share a row, footer byline wraps cleanly into two lines and the link nav stacks into a tidy 2-column grid.",
       "Footer: new Parachord link, and the old “Discussions” entry is now “Feedback,” pointing at a public feedback board where you can request features and vote on others'.",
-      "Dropped the sticky-footer pattern across the site — short pages (small followers lists, etc.) no longer have a dead-zone of empty grey between the content and the footer.",
+      "Dropped the sticky-footer pattern across the site — short pages (small followers lists, etc.) no longer have a dead-zone of empty gray between the content and the footer.",
     ],
   },
   {
@@ -162,7 +162,7 @@ const ENTRIES: ChangelogEntry[] = [
     highlights: [
       "Feed renders all 8 ListenBrainz event types (pins, reviews, recommendations, follows, etc.) with a Thanks button on pins and recommendations.",
       "Touch tap-target sweep across every icon button on the site — affordances grow on coarse pointers so you don't have to aim with a stylus.",
-      "App Marketplace reorganised into four clear categories with Scrobblers above Players (most listeners need a scrobbler more urgently).",
+      "App Marketplace reorganized into four clear categories with Scrobblers above Players (most listeners need a scrobbler more urgently).",
       "On-air pill polls adaptively (10s when you're playing, 60s when idle) and fires an extra poll on tab-refocus so it catches up immediately.",
       "Album links across the site now consistently route to the abstract release-group, not a specific edition.",
     ],

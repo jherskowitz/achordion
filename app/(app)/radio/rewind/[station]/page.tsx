@@ -76,7 +76,7 @@ export default async function RewindStationPage({ params }: PageProps) {
           // XSPF; fall back to the predictable logos/<id>.svg URL for
           // older feeds that pre-date the playlist <image> rollout.
           // <StationCover> swaps to the brand-colour tile if both
-          // 404, matching the previous behaviour.
+          // 404, matching the previous behavior.
           image={playlist?.image ?? stationLogoUrl(station.id)}
           className="aspect-square w-full max-w-[280px] rounded-2xl sm:max-w-none"
           textClassName="px-4 text-2xl leading-tight"

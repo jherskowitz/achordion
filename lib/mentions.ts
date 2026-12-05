@@ -8,7 +8,7 @@
  *
  * Returned segments are plain data — the renderer wraps `mention`
  * segments in a `<Link>` to the user's profile and leaves `text`
- * segments as-is. No HTML, no string concat into a sanitiser.
+ * segments as-is. No HTML, no string concat into a sanitizer.
  */
 
 export type MentionSegment =
