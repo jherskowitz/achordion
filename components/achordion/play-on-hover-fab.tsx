@@ -36,7 +36,7 @@ export function PlayOnHoverFab({
 }) {
   const running = useParachordPresence();
 
-  // Shared base styles — only colors and pointer behaviour differ
+  // Shared base styles — only colors and pointer behavior differ
   // between the two states. We keep `pointer-events-auto` even when
   // `opacity-0` so the tooltip / hover-fade can fire as soon as the
   // parent cover container is hovered.

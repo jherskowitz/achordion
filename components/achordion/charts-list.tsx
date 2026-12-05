@@ -22,7 +22,7 @@ import type { AppleChartItem } from "@/lib/clients/apple-charts";
  * Songs chart — numbered list row, cover + title + artist, play button
  * launches Parachord. Routes through `<CoverArt>` so the no-artwork
  * fallback matches the rest of the app (Disc3 vinyl placeholder on
- * `bg-muted`) instead of an empty grey square.
+ * `bg-muted`) instead of an empty gray square.
  */
 export function ChartsSongsList({ items }: { items: AppleChartItem[] }) {
   if (items.length === 0) {

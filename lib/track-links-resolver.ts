@@ -502,12 +502,12 @@ async function maybeEnrichWithOdesli(
  *
  * Also canonicalises each link's `host` on the way out. Cold-resolve
  * items carry the raw host (`hostOf` returns `www.deezer.com` from the
- * Deezer-by-ISRC seed, etc.) while the cache write normalises via
+ * Deezer-by-ISRC seed, etc.) while the cache write normalizes via
  * `mergeLinks`, so a fresh resolve would otherwise return a different
  * `host` than the next reader gets from cache — surfacing as a globe
  * favicon for the first viewer (Google s2 404s `www.deezer.com`) and
  * the real logo afterward. Since every return path funnels through
- * here, normalising once guarantees returned hosts match stored ones.
+ * here, normalizing once guarantees returned hosts match stored ones.
  */
 function sortByPlatformPriority(items: ResolvedLink[]): ResolvedLink[] {
   const orderIndex = (host: string): number => {

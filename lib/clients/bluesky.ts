@@ -109,7 +109,7 @@ export async function resolveHandle(handle: string): Promise<string> {
  * `/img/avatar/plain/<did>/<cid>@<format>` — the format suffix is
  * required, otherwise the CDN 404s. Some `app.bsky.actor.getProfile`
  * responses return the URL with the suffix, others without (varies
- * by AppView build). Normalise so the rendered `<img>` always points
+ * by AppView build). Normalize so the rendered `<img>` always points
  * at a working URL.
  *
  * Defaults to `@jpeg` since that's the format the CDN serves for
@@ -157,7 +157,7 @@ export async function getProfile(actor: string): Promise<BskyProfile | null> {
  * with bigger graphs trades some completeness for not slamming the
  * AppView with 50+ paginated calls per page render).
  *
- * The returned profiles include avatar URLs already normalised via
+ * The returned profiles include avatar URLs already normalized via
  * the same `@jpeg` blob-format suffix as `getProfile`. Each call
  * fetches one page of 100 follows; we accumulate until cursor is
  * empty or we hit the cap. On any error mid-walk, returns whatever

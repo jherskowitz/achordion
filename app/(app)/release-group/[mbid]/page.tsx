@@ -27,7 +27,7 @@ import {
 } from "@/components/achordion/entity-listener-stats";
 import {
   ExternalLinks,
-  categoriseLinks,
+  categorizeLinks,
   normalizeStreamingUrl,
   tooltipLabel,
 } from "@/components/achordion/external-links";
@@ -127,20 +127,20 @@ async function AlbumBody({ mbid }: { mbid: string }) {
   // and the <StreamingLinksRow> client island enriches via Odesli /
   // cache after mount regardless, so first paint isn't gated on
   // getRelease.
-  const rgStreaming = categoriseLinks(
+  const rgStreaming = categorizeLinks(
     partitionArtistRelations(rg).urls,
   ).streaming;
   const initialStreamingItems = rgStreaming
     .map((link) => {
-      const normalised = normalizeStreamingUrl(link.url);
-      if (!normalised) return null;
+      const normalized = normalizeStreamingUrl(link.url);
+      if (!normalized) return null;
       let host: string;
       try {
-        host = new URL(normalised).hostname.toLowerCase();
+        host = new URL(normalized).hostname.toLowerCase();
       } catch {
         return null;
       }
-      return { url: normalised, label: tooltipLabel(link), host };
+      return { url: normalized, label: tooltipLabel(link), host };
     })
     .filter((x): x is { url: string; label: string; host: string } => x !== null);
   const albumOdesliSeed = rgStreaming[0]?.url ?? null;
@@ -397,7 +397,7 @@ async function AlbumOtherLinks({
   const urls = Array.from(
     new Map([...rgUrls, ...releaseUrls].map((l) => [l.url, l])).values(),
   );
-  const { other: otherUrlsFromMb } = categoriseLinks(urls);
+  const { other: otherUrlsFromMb } = categorizeLinks(urls);
   const mbReleaseGroupUrl = `https://musicbrainz.org/release-group/${mbid}`;
   const otherUrls = otherUrlsFromMb.some((l) => l.url === mbReleaseGroupUrl)
     ? otherUrlsFromMb

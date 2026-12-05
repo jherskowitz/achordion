@@ -146,7 +146,7 @@ export async function getBiography(
 // ─── Critical reception section extraction ──────────────────────────
 //
 // Wikipedia album pages conventionally include a "Critical reception"
-// (sometimes "Reception") section summarising reviews from major
+// (sometimes "Reception") section summarizing reviews from major
 // publications. Pulling it gives us a much broader editorial-coverage
 // fallback for albums that CritiqueBrainz hasn't gotten to yet.
 //

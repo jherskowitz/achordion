@@ -142,7 +142,7 @@ export function LazyAlbumCover({
     // capped by the limiter) since their placeholder ref never mounts.
     if (!initialSrc && !inView) return;
 
-    let cancelled = false;
+    let canceled = false;
     // /api/track-cover takes title + optional album; for album-only
     // lookups we pass the album as both — the endpoint's
     // release-group branch only consults `album` in that case.
@@ -154,13 +154,13 @@ export function LazyAlbumCover({
     // Route through the page-wide limiter so a scroll-through can't
     // open dozens of cover requests at once.
     limitCoverFetch(() => {
-      if (cancelled) return Promise.resolve({ url: null, mbid: null });
+      if (canceled) return Promise.resolve({ url: null, mbid: null });
       return fetch(`/api/track-cover?${params}`).then((r) =>
         r.ok ? r.json() : { url: null, mbid: null },
       );
     })
       .then((data: { url: string | null; mbid: string | null }) => {
-        if (cancelled) return;
+        if (canceled) return;
         // Don't overwrite a known-good initialSrc — Earshot's
         // cover-dialog URLs aren't on CAA; the API's URL would be
         // a worse match. Only fill in when we had no source yet.
@@ -175,7 +175,7 @@ export function LazyAlbumCover({
         // failure since we don't know the MBID either way.
       });
     return () => {
-      cancelled = true;
+      canceled = true;
     };
   }, [artist, album, initialSrc, inView]);
 

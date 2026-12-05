@@ -57,7 +57,7 @@ export interface CachedLink {
 }
 
 interface CachedEntry {
-  /** Recording MBID this entry is for (denormalised for safety). */
+  /** Recording MBID this entry is for (denormalized for safety). */
   mbid: string;
   /** Deduped, source-tagged links. */
   links: CachedLink[];
@@ -152,7 +152,7 @@ function key(mbid: string, entity: LinkEntity = "recording"): string {
  *  redirect lookup.
  *
  *  ISRCs are case-insensitive (the spec defines them as uppercase
- *  alphanumerics, but real-world data has both forms). Normalise to
+ *  alphanumerics, but real-world data has both forms). Normalize to
  *  upper before keying so writes from different sources collapse.
  */
 function isrcKey(isrc: string): string {
@@ -470,8 +470,8 @@ export async function setCachedTrackLinks(
         ? { odesli_enriched: true }
         : {}),
     };
-    const serialised = JSON.stringify(entry);
-    await redis.set(key(mbid, entity), serialised, { ex: TTL_SECONDS });
+    const serialized = JSON.stringify(entry);
+    await redis.set(key(mbid, entity), serialized, { ex: TTL_SECONDS });
     // Invalidate the Next-layer cache for this (entity, mbid) so
     // freshly-submitted links surface immediately rather than
     // waiting for the 60s unstable_cache window to lapse. Next 16
@@ -491,7 +491,7 @@ export async function setCachedTrackLinks(
       for (const isrc of aliases.isrcs) {
         if (!isrc) continue;
         try {
-          await redis.set(isrcKey(isrc), serialised, { ex: TTL_SECONDS });
+          await redis.set(isrcKey(isrc), serialized, { ex: TTL_SECONDS });
         } catch {
           // Best-effort — primary key already wrote successfully.
         }
@@ -509,7 +509,7 @@ export async function setCachedTrackLinks(
       const nameKeyAlias = nameAliasKey(entry.artist_name, entry.track_name);
       if (nameKeyAlias) {
         try {
-          await redis.set(nameKeyAlias, serialised, { ex: TTL_SECONDS });
+          await redis.set(nameKeyAlias, serialized, { ex: TTL_SECONDS });
         } catch {
           // Best-effort — primary key already wrote successfully.
         }
@@ -601,19 +601,19 @@ function linksSignature(links: CachedLink[]): string {
  * priority sources. Order in the output mirrors the input platform
  * order (matters for UI rendering — we want Bandcamp / Spotify /
  * Apple at the top). Each stored link's `host` is also canonicalised
- * so future reads return the normalised form.
+ * so future reads return the normalized form.
  */
 function mergeLinks(
   existing: CachedLink[],
   incoming: CachedLink[],
 ): CachedLink[] {
   const byHost = new Map<string, CachedLink>();
-  const normalise = (link: CachedLink): CachedLink => ({
+  const normalize = (link: CachedLink): CachedLink => ({
     ...link,
     host: canonicalHost(link.host),
   });
   // Existing first so input order can override on tied priority.
-  for (const link of existing) byHost.set(canonicalHost(link.host), normalise(link));
+  for (const link of existing) byHost.set(canonicalHost(link.host), normalize(link));
   for (const next of incoming) {
     const k = canonicalHost(next.host);
     const prev = byHost.get(k);
@@ -621,7 +621,7 @@ function mergeLinks(
       !prev ||
       SOURCE_PRIORITY[next.source] >= SOURCE_PRIORITY[prev.source]
     ) {
-      byHost.set(k, normalise(next));
+      byHost.set(k, normalize(next));
     }
   }
   return Array.from(byHost.values());

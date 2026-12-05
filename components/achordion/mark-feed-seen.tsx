@@ -11,17 +11,17 @@ import { useQueryClient } from "@tanstack/react-query";
 export function MarkFeedSeen() {
   const queryClient = useQueryClient();
   useEffect(() => {
-    let cancelled = false;
+    let canceled = false;
     fetch("/api/me/mark-feed-seen", { method: "POST" })
       .catch(() => {})
       .finally(() => {
-        if (cancelled) return;
+        if (canceled) return;
         // Drop the unread-count query so the next nav render fetches
         // fresh and shows zero.
         queryClient.invalidateQueries({ queryKey: ["me", "feed-unread"] });
       });
     return () => {
-      cancelled = true;
+      canceled = true;
     };
   }, [queryClient]);
   return null;

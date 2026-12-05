@@ -13,7 +13,7 @@ import { Redis } from "@upstash/redis";
  * Storage shape mirrors `lib/mention-index.ts` and
  * `lib/listen-along-index.ts`:
  *   - One sorted set per owner: `playlist:published:<owner>`
- *   - Member: JSON-serialised event payload
+ *   - Member: JSON-serialized event payload
  *   - Score: created unix seconds
  *   - Capped at MAX_PER_USER, TTL'd to 90 days
  *

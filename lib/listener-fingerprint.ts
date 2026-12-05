@@ -57,7 +57,7 @@ const PARACHORD_PALETTE = [
 ] as const;
 
 export interface FingerprintSegment {
-  /** 0-1 normalised bar height. Largest bar = 1. */
+  /** 0-1 normalized bar height. Largest bar = 1. */
   height: number;
   /** Hex colour picked from the Parachord palette via artist hash. */
   color: string;
@@ -178,11 +178,11 @@ async function computeFingerprint(
   // whose top artist is 10× their #5 ends up with bars #5-24 reading
   // as identical stumps — pure top-artist information, no shape.
   const segments: FingerprintSegment[] = artists.map((a) => {
-    const normalised = Math.sqrt(a.listen_count / maxCount);
+    const normalized = Math.sqrt(a.listen_count / maxCount);
     const cachedGenre =
       a.artist_mbid ? genres.get(a.artist_mbid) : undefined;
     return {
-      height: normalised,
+      height: normalized,
       color: paletteColorFromArtistIdentity(
         a.artist_mbid,
         a.artist_name,
@@ -208,7 +208,7 @@ async function computeFingerprint(
   // Pad up to SEGMENT_COUNT with empty wedges so the glyph's
   // geometry is consistent across users (smaller libraries get
   // shorter bars, not fewer of them). Empty wedges render in muted
-  // grey via the component (color field unused for height=0).
+  // gray via the component (color field unused for height=0).
   while (segments.length < SEGMENT_COUNT) {
     segments.push({
       height: 0,

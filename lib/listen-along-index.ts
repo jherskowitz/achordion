@@ -17,7 +17,7 @@ import { Redis } from "@upstash/redis";
  *      target see "X tuned into your stream" notifications.
  *
  * Storage shape mirrors `lib/mention-index.ts` — sorted set of
- * JSON-serialised events, capped at MAX_PER_USER, 90-day TTL on
+ * JSON-serialized events, capped at MAX_PER_USER, 90-day TTL on
  * each key.
  *
  * Dedupe: the `target+startedAt` pair is the natural identity of a

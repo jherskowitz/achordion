@@ -24,7 +24,7 @@ function describeAuthError(code: string): { title: string; body: string } {
     case "AccessDenied":
       return {
         title: "Sign-in wasn't authorized",
-        body: "Sign-in was cancelled, or Achordion wasn't granted access on MusicBrainz. Try again and approve access to continue.",
+        body: "Sign-in was canceled, or Achordion wasn't granted access on MusicBrainz. Try again and approve access to continue.",
       };
     case "Verification":
       return {
