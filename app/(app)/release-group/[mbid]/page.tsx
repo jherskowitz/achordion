@@ -12,6 +12,7 @@ import {
   withLookupDeadline,
   type ReleaseDetail,
 } from "@/lib/clients/musicbrainz";
+import { getReleaseGroupResilient } from "@/lib/release-group-resilient";
 import { parachordPlayAlbum, type ParachordTrack } from "@/lib/parachord";
 import { getTopRecordingsForArtist } from "@/lib/clients/listenbrainz";
 import { caaReleaseGroupUrl } from "@/lib/clients/coverart";
@@ -69,13 +70,20 @@ function buildListenCountMap(
 }
 
 async function AlbumBody({ mbid }: { mbid: string }) {
-  let rg;
+  let resolved: Awaited<ReturnType<typeof getReleaseGroupResilient>>;
   try {
-    rg = await withLookupDeadline(getReleaseGroup(mbid));
+    // Resilient read: live MB fetch, falling back to a durable Upstash
+    // snapshot on a transient failure (so an MB outage doesn't blank the
+    // album page — the snapshot survives deploys, unlike Next's data
+    // cache). A genuine 404 and a transient-with-no-snapshot both rethrow
+    // here; the catch handles the former and lets the latter reach the
+    // (self-healing, non-2xx) error boundary.
+    resolved = await getReleaseGroupResilient(mbid);
   } catch (e) {
-    // Transient MB failure (deadline/429/5xx/parse) → refreshable error
-    // boundary, not a bogus 404: a throttled COLD render would otherwise
-    // 404 a real album on first click and "fix itself" on retry.
+    // Transient MB failure with no snapshot (deadline/429/5xx/parse) →
+    // refreshable error boundary, not a bogus 404: a throttled COLD
+    // render would otherwise 404 a real album on first click and "fix
+    // itself" on retry.
     if (!(e instanceof MusicBrainzError && e.status === 404)) throw e;
     // Genuine 404 on the release-GROUP endpoint. The id may actually be a
     // RELEASE id — Parachord album pages that loaded a specific release,
@@ -95,6 +103,7 @@ async function AlbumBody({ mbid }: { mbid: string }) {
     notFound();
   }
 
+  const rg = resolved.rg;
   const credit = formatArtistCredit(rg["artist-credit"]);
   const canonical = pickCanonicalRelease(rg);
 
@@ -435,7 +444,10 @@ function TracksSkeleton() {
 export async function generateMetadata({ params }: PageParams) {
   const { mbid } = await params;
   try {
-    const rg = await getReleaseGroup(mbid);
+    // Resilient read so the title/description survive an MB outage via
+    // the durable snapshot instead of falling back to the generic
+    // "Album" title (which leaks to share cards + the browser tab).
+    const { rg } = await getReleaseGroupResilient(mbid);
     const credit = formatArtistCredit(rg["artist-credit"]);
     const year = rg["first-release-date"]?.slice(0, 4);
     const title = credit.name ? `${rg.title} — ${credit.name}` : rg.title;
