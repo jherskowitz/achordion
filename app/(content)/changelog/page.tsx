@@ -27,6 +27,15 @@ interface ChangelogEntry {
 
 const ENTRIES: ChangelogEntry[] = [
   {
+    date: "2026-12-17",
+    intro:
+      "Album pages now stay up even when MusicBrainz is having a bad day.",
+    highlights: [
+      "When the MusicBrainz data service is down or rate-limiting us, album pages no longer error out. Achordion now keeps a saved copy of every album it has shown before and serves that instead — so the title, cover, tracklist, and tags stay on screen right through an outage. That saved copy survives our own deploys, which is exactly the moment these outages used to blank the page.",
+      "For an album nobody has opened yet during an outage (so there's no saved copy), the page now shows a calm “this album's details are taking a moment” screen — with the cover still in place and a Try again button that recovers on its own the moment MusicBrainz is back — instead of a generic error page.",
+    ],
+  },
+  {
     date: "2026-06-08",
     intro:
       "Streaming links now show up for a lot more tracks — and the songs you play in Parachord link straight to wherever you streamed them.",
