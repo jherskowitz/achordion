@@ -1,6 +1,6 @@
 @import "tailwindcss";
 @import "tw-animate-css";
-@import "shadcn/tailwind.css";
+@import "./shadcn-theme.css";
 
 /* Explicit source paths so Tailwind v4's class detector doesn't lean
    on its auto-detect heuristics — those have been flaky under Next 16
