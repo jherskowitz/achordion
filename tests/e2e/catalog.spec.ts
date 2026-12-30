@@ -72,13 +72,22 @@ test(`catalog: /release-group/<release id> redirects to its release group`, asyn
     // error boundary's ~1s auto-retry before we conclude it won't settle.
     await expect(page).toHaveURL(rgUrl, { timeout: 25_000 });
   } catch (err) {
-    // Did it stall on the upstream-error boundary (app/(app)/error.tsx)?
-    // Those copy strings only appear when an upstream music API threw.
+    // Did it stall on an upstream-error boundary? Two can catch this
+    // route: the generic app/(app)/error.tsx, and the album-scoped
+    // app/(app)/release-group/[mbid]/error.tsx (the degraded floor, which
+    // renders when getReleaseGroup 503s with no durable snapshot — the
+    // common case here, since CI has no warmed snapshot). Each has its own
+    // copy, so match both boundaries' strings; they only appear when an
+    // upstream music API threw.
     const body = (await page.locator("body").innerText()).toLowerCase();
     const upstreamDown =
+      // generic boundary (app/(app)/error.tsx)
       body.includes("we hit a snag") ||
       body.includes("rate-limited by") ||
-      body.includes("upstream music data api");
+      body.includes("upstream music data api") ||
+      // album boundary (release-group/[mbid]/error.tsx)
+      body.includes("taking a moment") ||
+      body.includes("couldn't reach musicbrainz");
     test.skip(
       upstreamDown,
       "MusicBrainz unavailable (503/rate-limit) — can't exercise the release→release-group redirect this run",
