@@ -187,6 +187,21 @@ async function mbFetch<T>(
         recordMbRateLimit();
         console.warn(`[mb-429] rate limited after retry: ${path}`);
       }
+      // Global rate-limit shed. Per MetaBrainz's 2026-12-29 post, requests
+      // above the shared ~800 req/sec global pool (400/sec for search) are
+      // dropped with a 503 carrying `X-RateLimit-Who: global` (or
+      // `search-shed`). This is NOT a block of Achordion and NOT our 1
+      // req/sec throttle tripping — it's MetaBrainz shedding load (mostly
+      // bot traffic) across all clients, with no per-IP fix. The durable
+      // snapshot + refreshable error boundary absorb it. Logging the shed
+      // source makes a "stuck skeleton" report instantly triageable as
+      // global-shed vs. an actual regression.
+      const who = res.headers.get("X-RateLimit-Who");
+      if (res.status === 503 || who) {
+        console.warn(
+          `[mb-503] shed who=${who ?? "unknown"} status=${res.status}: ${path}`,
+        );
+      }
       throw new MusicBrainzError(res.status, `MB ${res.status}: ${body.slice(0, 200)}`);
     }
     const json = await res.json();
