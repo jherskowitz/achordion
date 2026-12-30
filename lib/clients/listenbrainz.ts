@@ -109,6 +109,19 @@ async function lbFetch<T>(
 
   if (!res.ok) {
     const body = await res.text().catch(() => "");
+    // Global rate-limit shed. ListenBrainz shares MetaBrainz's shared
+    // ~800 req/sec global pool (per their 2026-12-29 post); requests over
+    // it are dropped with a 503 carrying `X-RateLimit-Who: global`. This
+    // is NOT a block of Achordion — it's MetaBrainz shedding load across
+    // all clients, with no per-IP fix. Logging the shed source makes a
+    // "section stuck on its skeleton" report instantly triageable as
+    // global-shed vs. an actual regression. Mirrors mbFetch's [mb-503].
+    const who = res.headers.get("X-RateLimit-Who");
+    if (res.status === 503 || who) {
+      console.warn(
+        `[lb-503] shed who=${who ?? "unknown"} status=${res.status}: ${path}`,
+      );
+    }
     throw new ListenBrainzError(res.status, `LB ${res.status}: ${body.slice(0, 200)}`);
   }
 
