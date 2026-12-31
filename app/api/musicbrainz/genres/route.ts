@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
+import { fetchJsonCached } from "@/lib/fetch-json-cached";
 
 /**
  * MB curated-genre list, served as a flat array of names for client-
@@ -22,7 +23,7 @@ import { z } from "zod";
 // rejects them on this route ("Invalid segment configuration
 // export detected") even though the values are nominally valid.
 // Caching is handled at two correct layers regardless:
-//   1. The inner `fetch(...)` carries `next: { revalidate }`, so
+//   1. The inner `fetchJsonCached(...)` carries `next: { revalidate }`, so
 //      the upstream MB call is server-cached for a week.
 //   2. The response sets explicit `Cache-Control` + `s-maxage` so
 //      Vercel's edge + browsers cache the JSON body for a day.
@@ -59,7 +60,7 @@ const CACHE_HEADERS: Record<string, string> = {
 
 export async function GET(): Promise<NextResponse> {
   try {
-    const res = await fetch(
+    const res = await fetchJsonCached(
       "https://musicbrainz.org/ws/2/genre/all?fmt=json&limit=1000",
       {
         headers: { "User-Agent": USER_AGENT, Accept: "application/json" },
@@ -69,14 +70,10 @@ export async function GET(): Promise<NextResponse> {
         },
       },
     );
-    if (!res.ok) {
-      return NextResponse.json({ genres: [] }, { headers: CACHE_HEADERS });
-    }
+    if (!res.ok) return unavailable();
     const json = await res.json();
     const parsed = GenreListSchema.safeParse(json);
-    if (!parsed.success) {
-      return NextResponse.json({ genres: [] }, { headers: CACHE_HEADERS });
-    }
+    if (!parsed.success) return unavailable();
     const list = parsed.data.genres ?? parsed.data["genre-list"] ?? [];
     const names = list
       .map((g) => g.name.toLowerCase())
@@ -84,6 +81,14 @@ export async function GET(): Promise<NextResponse> {
       .sort();
     return NextResponse.json({ genres: names }, { headers: CACHE_HEADERS });
   } catch {
-    return NextResponse.json({ genres: [] }, { headers: CACHE_HEADERS });
+    return unavailable();
   }
+}
+
+/** Empty list, uncached, so a brief outage doesn't stick for a day. */
+function unavailable(): NextResponse {
+  return NextResponse.json(
+    { genres: [] },
+    { headers: { "Cache-Control": "no-store" } },
+  );
 }
