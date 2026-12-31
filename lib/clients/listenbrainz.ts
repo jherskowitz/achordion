@@ -1198,6 +1198,7 @@ export {
   type StatRange,
 } from "@/lib/types/stat-range";
 import type { StatRange } from "@/lib/types/stat-range";
+import { bucketsInYear, pickYearStats, startsInYear } from "@/lib/year-stats";
 
 const StatTopArtistsSchema = z.object({
   payload: z.object({
@@ -1319,6 +1320,7 @@ const StatTopReleaseGroupsSchema = z.object({
     count: z.number().optional(),
     range: z.string(),
     total_release_group_count: z.number().optional(),
+    from_ts: z.number().optional(),
   }),
 });
 
@@ -1359,6 +1361,7 @@ const StatTopRecordingsSchema = z.object({
     count: z.number().optional(),
     range: z.string(),
     total_recording_count: z.number().optional(),
+    from_ts: z.number().optional(),
   }),
 });
 
@@ -1411,6 +1414,81 @@ export async function getListeningActivity(
     if (err instanceof ListenBrainzError && err.status === 204) return [];
     throw err;
   }
+}
+
+// ─── Stats for a specific calendar year ─────────────────────────────
+// Matched on the payload's dates, not the range name. See lib/year-stats.ts.
+
+async function fetchStatPayload<P>(
+  name: string,
+  stat: string,
+  schema: z.ZodType<{ payload: P }>,
+  params: Record<string, string>,
+): Promise<P | null> {
+  try {
+    const result = await lbFetch(
+      `/stats/user/${encodeURIComponent(name)}/${stat}?${new URLSearchParams(params)}`,
+      schema,
+      { revalidate: 60 * 60, tags: [cacheTagsLB.userStats(name)] },
+    );
+    return result.payload;
+  } catch (err) {
+    if (err instanceof ListenBrainzError && err.status === 204) return null;
+    throw err;
+  }
+}
+
+const coversYear = (p: { from_ts?: number }, year: number) =>
+  p.from_ts !== undefined && startsInYear(p.from_ts, year);
+
+export function getUserTopArtistsForYear(name: string, year: number, count = 25) {
+  return pickYearStats(
+    year,
+    (range) =>
+      fetchStatPayload(name, "artists", StatTopArtistsSchema, {
+        range,
+        count: String(count),
+      }),
+    (p) => (coversYear(p, year) ? p.artists : null),
+  );
+}
+
+export function getUserTopRecordingsForYear(name: string, year: number, count = 25) {
+  return pickYearStats(
+    year,
+    (range) =>
+      fetchStatPayload(name, "recordings", StatTopRecordingsSchema, {
+        range,
+        count: String(count),
+      }),
+    (p) => (coversYear(p, year) ? p.recordings : null),
+  );
+}
+
+export function getUserTopReleaseGroupsForYear(name: string, year: number, count = 24) {
+  return pickYearStats(
+    year,
+    (range) =>
+      fetchStatPayload(name, "release-groups", StatTopReleaseGroupsSchema, {
+        range,
+        count: String(count),
+      }),
+    (p) => (coversYear(p, year) ? p.release_groups : null),
+  );
+}
+
+export function getListeningActivityForYear(name: string, year: number) {
+  return pickYearStats(
+    year,
+    (range) =>
+      fetchStatPayload(name, "listening-activity", ListeningActivitySchema, {
+        range,
+      }),
+    (p) => {
+      const buckets = bucketsInYear(p.listening_activity, year);
+      return buckets.length > 0 ? buckets : null;
+    },
+  );
 }
 
 const DailyActivitySchema = z.object({

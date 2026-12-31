@@ -4,16 +4,22 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { X } from "lucide-react";
 import { useSession } from "next-auth/react";
-import { rewoundYears } from "@/lib/rewound-years";
+import { featuredRewoundYear } from "@/lib/rewound-years";
 
 /**
- * Site-wide nudge pointing each signed-in viewer at THEIR OWN Rewound
- * page. Mounted above `<SiteHeader>` in both the (app) and (content)
- * layouts, alongside the admin announcement banner.
+ * Site-wide nudge pointing signed-in viewers at the Year in Music page,
+ * whose current-year slot is their Rewound. Mounted above `<SiteHeader>`
+ * in both the (app) and (content) layouts, alongside the admin
+ * announcement banner.
+ *
+ * The CTA targets `/explore/year-in-music?year=<year>` (the Rewound's new
+ * home) rather than linking straight to the per-user story — the Explore
+ * page is now the single entry point for "your listening year".
  *
  * Why a pure client island (no server `auth()`):
- * - The link target is per-user (`/user/<mbUsername>/rewound/<year>`),
- *   so it can't be a static announcement CTA.
+ * - The banner only makes sense for signed-in viewers (the YIM page is
+ *   auth-gated), so it resolves the session client-side to decide
+ *   whether to show at all.
  * - Many routes under these layouts are edge-cached and shared across
  *   all visitors (`PUBLIC_ENTITY_CACHE`). A server component reading
  *   `auth()` here would split/poison that cache. Rendering nothing on
@@ -30,7 +36,7 @@ import { rewoundYears } from "@/lib/rewound-years";
 export function RewoundPromoBanner() {
   const { status, data: session } = useSession();
   const username = session?.user?.mbUsername;
-  const year = rewoundYears()[0];
+  const year = featuredRewoundYear();
   const storageKey = `achordion.rewound-promo-dismissed.${year}`;
 
   // Default hidden (dismissed) until the mount effect confirms the
@@ -77,10 +83,10 @@ export function RewoundPromoBanner() {
         </span>
         <p className="min-w-0 flex-1">
           Your <span className="font-semibold">{year} Rewound</span> is
-          ready — a shareable recap of your listening year so far.
+          ready — a shareable recap of your listening year.
         </p>
         <Link
-          href={`/user/${encodeURIComponent(username)}/rewound/${year}`}
+          href={`/explore/year-in-music?year=${year}`}
           prefetch={false}
           className="shrink-0 self-center rounded-full bg-violet-600 px-3 py-1.5 text-xs font-semibold whitespace-nowrap text-white hover:bg-violet-700 pointer-coarse:px-4 pointer-coarse:py-2"
         >

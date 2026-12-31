@@ -135,10 +135,18 @@ function AlbumName({ album }: { album: RewoundAlbum }) {
   );
 }
 
-export function IntroSlide({ data }: { data: RewoundData }) {
+export function IntroSlide({
+  data,
+  isOwn = true,
+}: {
+  data: RewoundData;
+  isOwn?: boolean;
+}) {
   return (
     <>
-      <Eyebrow>Achordion · Your year in sound</Eyebrow>
+      <Eyebrow>
+        Achordion · {isOwn ? "Your" : `${data.name}\u2019s`} year in sound
+      </Eyebrow>
       <h1 className="text-[clamp(48px,16vw,72px)] leading-[0.95] font-extrabold tracking-tight text-balance">
         {data.year},
         <br />
@@ -153,36 +161,51 @@ export function IntroSlide({ data }: { data: RewoundData }) {
         >
           {data.name}
         </Link>{" "}
-        played this year — pulled from your ListenBrainz history.
+        played in {data.year} — pulled from {isOwn ? "your" : "their"} ListenBrainz
+        history.
       </p>
       <p className="absolute right-0 bottom-10 left-0 text-center text-[13px] opacity-85">
-        Tap right to rewind your year →
+        Tap right to rewind the year →
       </p>
     </>
   );
 }
 
-export function ListensSlide({ data }: { data: RewoundData }) {
+export function ListensSlide({
+  data,
+  isOwn = true,
+}: {
+  data: RewoundData;
+  isOwn?: boolean;
+}) {
   const hours = Math.round((data.totalListens * 3.5) / 60);
   return (
     <>
-      <Eyebrow>You pressed play</Eyebrow>
+      <Eyebrow>{isOwn ? "You" : data.name} pressed play</Eyebrow>
       <div className="text-[clamp(64px,22vw,104px)] leading-none font-extrabold tracking-tight tabular-nums">
         {data.totalListens.toLocaleString("en-US")}
       </div>
       <p className="text-[15px] leading-relaxed opacity-85">
-        <b>times</b> this year — roughly <b>{hours.toLocaleString("en-US")} hours</b>{" "}
+        <b>times</b> in {data.year} — roughly <b>{hours.toLocaleString("en-US")} hours</b>{" "}
         of music.
       </p>
     </>
   );
 }
 
-export function TopArtistSlide({ data }: { data: RewoundData }) {
+export function TopArtistSlide({
+  data,
+  isOwn = true,
+}: {
+  data: RewoundData;
+  isOwn?: boolean;
+}) {
   const top = data.topArtists[0];
   return (
     <>
-      <Eyebrow>Your #1 artist of {data.year}</Eyebrow>
+      <Eyebrow>
+        {isOwn ? "Your" : `${data.name}\u2019s`} #1 artist of {data.year}
+      </Eyebrow>
       {top ? (
         <>
           <Link
@@ -193,21 +216,28 @@ export function TopArtistSlide({ data }: { data: RewoundData }) {
             {top.name}
           </Link>
           <p className="text-[15px] leading-relaxed opacity-85">
-            <b>{top.plays.toLocaleString("en-US")} plays</b> — you spent more time
-            here than with any other artist this year.
+            <b>{top.plays.toLocaleString("en-US")} plays</b> —{" "}
+            {isOwn ? "you" : "they"} spent more time here than with any other
+            artist in {data.year}.
           </p>
         </>
       ) : (
-        <p className="text-[15px] opacity-85">Not enough listens this year.</p>
+        <p className="text-[15px] opacity-85">Not enough listens in {data.year}.</p>
       )}
     </>
   );
 }
 
-export function TopArtistsSlide({ data }: { data: RewoundData }) {
+export function TopArtistsSlide({
+  data,
+  isOwn = true,
+}: {
+  data: RewoundData;
+  isOwn?: boolean;
+}) {
   return (
     <>
-      <Eyebrow>Your top artists</Eyebrow>
+      <Eyebrow>{isOwn ? "Your" : `${data.name}\u2019s`} top artists</Eyebrow>
       <RankList>
         {data.topArtists.map((a, i) => (
           <RankRow key={`${a.name}-${i}`} n={i + 1} count={a.plays}>
@@ -219,11 +249,17 @@ export function TopArtistsSlide({ data }: { data: RewoundData }) {
   );
 }
 
-export function SongOfYearSlide({ data }: { data: RewoundData }) {
+export function SongOfYearSlide({
+  data,
+  isOwn = true,
+}: {
+  data: RewoundData;
+  isOwn?: boolean;
+}) {
   const song = data.songOfYear;
   return (
     <>
-      <Eyebrow>Your song of the year</Eyebrow>
+      <Eyebrow>{isOwn ? "Your" : `${data.name}\u2019s`} song of the year</Eyebrow>
       {song ? (
         <>
           <Link
@@ -245,23 +281,30 @@ export function SongOfYearSlide({ data }: { data: RewoundData }) {
             {song.artist}
           </Link>
           <p className="text-[15px] leading-relaxed opacity-85">
-            You came back to this one <b>{song.plays.toLocaleString("en-US")} times</b>{" "}
-            — your most-played track of {data.year}.
+            {isOwn ? "You" : "They"} came back to this one{" "}
+            <b>{song.plays.toLocaleString("en-US")} times</b> —{" "}
+            {isOwn ? "your" : "their"} most-played track of {data.year}.
           </p>
         </>
       ) : (
         <p className="text-[15px] opacity-85">
-          Not enough track data to crown a song this year.
+          Not enough track data to crown a song in {data.year}.
         </p>
       )}
     </>
   );
 }
 
-export function TopSongsSlide({ data }: { data: RewoundData }) {
+export function TopSongsSlide({
+  data,
+  isOwn = true,
+}: {
+  data: RewoundData;
+  isOwn?: boolean;
+}) {
   return (
     <>
-      <Eyebrow>Your top songs</Eyebrow>
+      <Eyebrow>{isOwn ? "Your" : `${data.name}\u2019s`} top songs</Eyebrow>
       <RankList>
         {data.topSongs.map((s, i) => (
           <RankRow key={`${s.title}-${s.artist}-${i}`} n={i + 1} count={s.plays}>
@@ -273,10 +316,16 @@ export function TopSongsSlide({ data }: { data: RewoundData }) {
   );
 }
 
-export function TopAlbumsSlide({ data }: { data: RewoundData }) {
+export function TopAlbumsSlide({
+  data,
+  isOwn = true,
+}: {
+  data: RewoundData;
+  isOwn?: boolean;
+}) {
   return (
     <>
-      <Eyebrow>Your top albums</Eyebrow>
+      <Eyebrow>{isOwn ? "Your" : `${data.name}\u2019s`} top albums</Eyebrow>
       <RankList>
         {data.topAlbums.map((a, i) => (
           <RankRow
@@ -299,10 +348,16 @@ export function TopAlbumsSlide({ data }: { data: RewoundData }) {
   );
 }
 
-export function ArchetypeSlide({ data }: { data: RewoundData }) {
+export function ArchetypeSlide({
+  data,
+  isOwn = true,
+}: {
+  data: RewoundData;
+  isOwn?: boolean;
+}) {
   return (
     <>
-      <Eyebrow>Your listener type</Eyebrow>
+      <Eyebrow>{isOwn ? "Your" : `${data.name}\u2019s`} listener type</Eyebrow>
       <h2 className="text-[clamp(40px,12vw,64px)] leading-[0.95] font-extrabold tracking-tight text-balance">
         {data.archetype.label}
       </h2>
@@ -327,7 +382,13 @@ export function ArchetypeSlide({ data }: { data: RewoundData }) {
   );
 }
 
-export function FingerprintSlide({ data }: { data: RewoundData }) {
+export function FingerprintSlide({
+  data,
+  isOwn = true,
+}: {
+  data: RewoundData;
+  isOwn?: boolean;
+}) {
   // The SAME glyph as the profile page (`<ListenerFingerprintInteractive>`),
   // scoped to this year — a full radial donut of the year's top artists,
   // colored by genre, clickable per wedge. `null` when there isn't
@@ -337,7 +398,9 @@ export function FingerprintSlide({ data }: { data: RewoundData }) {
 
   return (
     <div className="flex w-full flex-col items-center gap-4 text-center">
-      <Eyebrow>Your {data.year} fingerprint</Eyebrow>
+      <Eyebrow>
+        {isOwn ? "Your" : `${data.name}\u2019s`} {data.year} fingerprint
+      </Eyebrow>
       {fp ? (
         <>
           {/* dim kept ≤ the narrowest slide content width so the fixed-
@@ -349,12 +412,13 @@ export function FingerprintSlide({ data }: { data: RewoundData }) {
             tapToReveal
           />
           <p className="max-w-[300px] text-[15px] leading-relaxed opacity-85">
-            Each wedge is one of your top artists — its <b>height</b> is how much
-            you played them, its <b>color</b> is their main genre.
+            Each wedge is one of {isOwn ? "your" : "their"} top artists — its{" "}
+            <b>height</b> is how much {isOwn ? "you" : "they"} played them, its{" "}
+            <b>color</b> is their main genre.
             {brightest ? (
               <>
                 {" "}
-                Your biggest this year:{" "}
+                {isOwn ? "Your" : "Their"} biggest in {data.year}:{" "}
                 <Link
                   href={artistHref({ name: brightest.name })}
                   prefetch={false}
@@ -369,7 +433,8 @@ export function FingerprintSlide({ data }: { data: RewoundData }) {
         </>
       ) : (
         <p className="max-w-[300px] text-[15px] leading-relaxed opacity-85">
-          Not enough listening this year to draw your fingerprint.
+          Not enough listening in {data.year} to draw {isOwn ? "your" : "their"}{" "}
+          fingerprint.
         </p>
       )}
     </div>

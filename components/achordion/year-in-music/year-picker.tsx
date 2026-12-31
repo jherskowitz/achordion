@@ -4,9 +4,12 @@ import { cn } from "@/lib/utils";
 export function YearPicker({
   current,
   years,
+  hrefFor = (y) => `/explore/year-in-music?year=${y}`,
 }: {
   current: number;
   years: number[];
+  /** Build each year's link so the picker can live under different routes. */
+  hrefFor?: (year: number) => string;
 }) {
   return (
     <div
@@ -19,7 +22,7 @@ export function YearPicker({
         return (
           <Link
             key={y}
-            href={`/explore/year-in-music?year=${y}`}
+            href={hrefFor(y)}
             scroll={false}
             aria-checked={active}
             role="radio"

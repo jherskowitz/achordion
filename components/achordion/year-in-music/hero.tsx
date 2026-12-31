@@ -47,10 +47,13 @@ export function YearInMusicHero({
   data,
   year,
   username,
+  isOwn = true,
 }: {
   data: YearInMusicData;
   year: number;
   username: string;
+  /** Flips the copy between "your"/"you" and "<name>'s"/"<name>". */
+  isOwn?: boolean;
 }) {
   const day = data.day_of_week ? DAY_OF_WEEK_LABEL[data.day_of_week] : null;
   return (
@@ -59,11 +62,11 @@ export function YearInMusicHero({
         {username} · {year}
       </p>
       <h2 className="mt-1 text-2xl font-semibold tracking-tight sm:text-3xl">
-        Your year in music
+        {isOwn ? "Your year in music" : `${username}\u2019s year in music`}
       </h2>
       {day && (
         <p className="text-muted-foreground mt-2 text-sm">
-          You listened most on{" "}
+          {isOwn ? "You" : username} listened most on{" "}
           <span className="text-foreground font-medium">{day}</span>.
         </p>
       )}
