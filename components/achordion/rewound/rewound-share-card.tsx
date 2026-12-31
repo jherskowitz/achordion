@@ -17,9 +17,13 @@ import type { RewoundData } from "@/lib/rewound-core";
 export function RewoundShareCard({
   data,
   onRestart,
+  isOwn = true,
 }: {
   data: RewoundData;
   onRestart: () => void;
+  /** Flips the first-person action copy ("my Rewound") to neutral
+   *  ("this Rewound") when viewing another listener's recap. */
+  isOwn?: boolean;
 }) {
   const { name, year, totalListens, topArtists, songOfYear, topAlbums } = data;
   const [copied, setCopied] = useState(false);
@@ -218,7 +222,9 @@ export function RewoundShareCard({
           aria-label="Copy a link to this Rewound"
           className="min-h-11 w-full rounded-xl bg-white px-4 py-3 text-[15px] font-semibold text-violet-800 pointer-coarse:min-h-12"
         >
-          {copied ? "Link copied ✓" : "Copy link to my Rewound"}
+          {copied
+            ? "Link copied ✓"
+            : `Copy link to ${isOwn ? "my" : "this"} Rewound`}
         </button>
         {fallbackUrl && (
           <input
@@ -233,7 +239,9 @@ export function RewoundShareCard({
         <a
           href={cardPath}
           download={`${name}-rewound-${year}.png`}
-          aria-label="Download your Rewound share card as an image"
+          aria-label={`Download ${
+            isOwn ? "your" : "this"
+          } Rewound share card as an image`}
           className="flex min-h-11 w-full items-center justify-center rounded-xl bg-white/15 px-4 py-3 text-[15px] font-semibold text-white pointer-coarse:min-h-12"
         >
           Download card

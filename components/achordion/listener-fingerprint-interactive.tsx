@@ -305,6 +305,16 @@ export function ListenerFingerprintInteractive({
   );
 }
 
+/** Round to 3 decimals (0.001 of a 100-unit viewBox = sub-pixel at any
+ *  realistic `dim`). `Math.sin`/`Math.cos` are implementation-defined in
+ *  their last ULP, so the server's V8 and the browser's V8 can serialize
+ *  the raw products to *slightly* different strings — which React flags
+ *  as a hydration mismatch on the SVG `d` attribute. Rounding collapses
+ *  that ULP noise so both sides emit byte-identical paths. */
+function r(n: number): number {
+  return Math.round(n * 1000) / 1000;
+}
+
 /** Build a filled arc path between two angles (degrees) on two
  *  concentric radii. SVG `d` attribute string. Same shape as the
  *  static renderer in `<ListenerFingerprint>`. */
@@ -318,19 +328,19 @@ function arcPath(
 ): string {
   const startRad = (startDeg * Math.PI) / 180;
   const endRad = (endDeg * Math.PI) / 180;
-  const x1 = cx + rOuter * Math.cos(startRad);
-  const y1 = cy + rOuter * Math.sin(startRad);
-  const x2 = cx + rOuter * Math.cos(endRad);
-  const y2 = cy + rOuter * Math.sin(endRad);
-  const x3 = cx + rInner * Math.cos(endRad);
-  const y3 = cy + rInner * Math.sin(endRad);
-  const x4 = cx + rInner * Math.cos(startRad);
-  const y4 = cy + rInner * Math.sin(startRad);
+  const x1 = r(cx + rOuter * Math.cos(startRad));
+  const y1 = r(cy + rOuter * Math.sin(startRad));
+  const x2 = r(cx + rOuter * Math.cos(endRad));
+  const y2 = r(cy + rOuter * Math.sin(endRad));
+  const x3 = r(cx + rInner * Math.cos(endRad));
+  const y3 = r(cy + rInner * Math.sin(endRad));
+  const x4 = r(cx + rInner * Math.cos(startRad));
+  const y4 = r(cy + rInner * Math.sin(startRad));
   return [
     `M ${x1} ${y1}`,
-    `A ${rOuter} ${rOuter} 0 0 1 ${x2} ${y2}`,
+    `A ${r(rOuter)} ${r(rOuter)} 0 0 1 ${x2} ${y2}`,
     `L ${x3} ${y3}`,
-    `A ${rInner} ${rInner} 0 0 0 ${x4} ${y4}`,
+    `A ${r(rInner)} ${r(rInner)} 0 0 0 ${x4} ${y4}`,
     "Z",
   ].join(" ");
 }

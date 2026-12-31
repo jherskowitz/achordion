@@ -36,5 +36,12 @@ export default async function RewoundPage({ params }: PageProps) {
   const data = await getRewound(name, yearNum);
   if (!data) notFound();
 
-  return <RewoundStory data={data} />;
+  // This route is in PUBLIC_ENTITY_CACHE — one SSR'd response is shared
+  // across every visitor for hours, so the copy must NOT depend on who's
+  // viewing (an `auth()` branch here would leak one viewer's "your"/"their"
+  // to all). It's also the canonical *share* target, so render the neutral
+  // third-person voice ("<name>'s", "their") for everyone. The owner's own
+  // second-person ("your") view is the embedded one on their Year in Music
+  // tab, which isn't edge-cached.
+  return <RewoundStory data={data} isOwn={false} />;
 }

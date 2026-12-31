@@ -1,6 +1,4 @@
 import { Suspense } from "react";
-import Link from "next/link";
-import { rewoundYears } from "@/lib/rewound-years";
 import { UserAvatar } from "./user-avatar";
 import { auth } from "@/auth";
 import { getFollowing, getPlayingNow } from "@/lib/clients/listenbrainz";
@@ -33,6 +31,14 @@ function userTabs(name: string): SectionTab[] {
     { href: `/user/${name}`, label: "Overview" },
     { href: `/user/${name}/listens`, label: "Listens" },
     { href: `/user/${name}/stats`, label: "Stats" },
+    // Covers the no-year entry + each /year-in-music/<year> recap. Also
+    // the in-profile entry point for Rewound (embedded for the current
+    // year); /rewound/<year> itself is the share target.
+    {
+      href: `/user/${name}/year-in-music`,
+      label: "Year in Music",
+      exact: false,
+    },
     { href: `/user/${name}/playlists`, label: "Playlists" },
     { href: `/user/${name}/pins`, label: "Pins" },
     { href: `/user/${name}/taste`, label: "Loves" },
@@ -46,7 +52,6 @@ function userTabs(name: string): SectionTab[] {
 }
 
 export async function UserPageHeader({ name }: { name: string }) {
-  const rewoundYear = rewoundYears()[0];
   const session = await auth();
   const viewer = session?.user?.mbUsername;
   const isOwnProfile =
@@ -173,16 +178,6 @@ export async function UserPageHeader({ name }: { name: string }) {
                 <ListenerMilestones name={name} />
               </Suspense>
             </ul>
-            {/* Rewound entry point — public route, shown on every
-                profile (not gated to the viewer). */}
-            <Link
-              href={`/user/${encodeURIComponent(name)}/rewound/${rewoundYear}`}
-              prefetch={false}
-              aria-label={`${rewoundYear} Rewound for ${name}`}
-              className="mt-3 inline-flex min-h-8 items-center rounded-full bg-violet-600 px-3.5 text-xs font-semibold text-white hover:bg-violet-700 pointer-coarse:min-h-11 pointer-coarse:px-4 pointer-coarse:text-sm"
-            >
-              {rewoundYear} Rewound
-            </Link>
           </div>
           {/* Listener-fingerprint glyph sits on the right edge of
               the header at the same vertical band as the username,
@@ -247,7 +242,7 @@ export function UserPageHeaderSkeleton() {
           </div>
         </div>
         <div className="flex gap-4 pb-3">
-          {Array.from({ length: 7 }).map((_, i) => (
+          {Array.from({ length: 8 }).map((_, i) => (
             <Skeleton key={i} className="h-4 w-16" />
           ))}
         </div>

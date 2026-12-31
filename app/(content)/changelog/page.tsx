@@ -27,6 +27,17 @@ interface ChangelogEntry {
 
 const ENTRIES: ChangelogEntry[] = [
   {
+    date: "2026-12-31",
+    intro:
+      "Every profile now has a Year in Music tab, with this year's Rewound built right in.",
+    highlights: [
+      "Open the new Year in Music tab on anyone's profile to look back at their listening, year by year. Past years show the full ListenBrainz recap, and the current year plays their Rewound right on the page.",
+      "Year in Music under Explore now includes 2026 too, with your own Rewound embedded and the year picker moved to the top of the page.",
+      "Someone else's Rewound now reads like it's about them (“their most-played track”) instead of talking to you as if it were yours.",
+      "The Rewound buttons in the profile header and on the Stats tab are gone, since Rewound now lives in the Year in Music tab.",
+    ],
+  },
+  {
     date: "2026-12-17",
     intro:
       "Album pages now stay up even when MusicBrainz is having a bad day.",

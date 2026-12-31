@@ -33,25 +33,25 @@ interface SlideDef {
   /** Inline background (the committed saturated per-slide color). */
   background: string;
   tone: SlideTone;
-  render: (data: RewoundData) => React.ReactNode;
+  render: (data: RewoundData, isOwn: boolean) => React.ReactNode;
   /** `justify-center` by default; the share card pins to the top. */
   align?: "center" | "start";
 }
 
 const SLIDES: SlideDef[] = [
-  { key: "intro", background: "#7c3aed", tone: "light", render: (d) => <IntroSlide data={d} /> },
-  { key: "listens", background: "#db2777", tone: "light", render: (d) => <ListensSlide data={d} /> },
-  { key: "top-artist", background: "#0891b2", tone: "light", render: (d) => <TopArtistSlide data={d} /> },
-  { key: "top-artists", background: "#059669", tone: "light", render: (d) => <TopArtistsSlide data={d} /> },
-  { key: "song-of-year", background: "#d97706", tone: "dark", render: (d) => <SongOfYearSlide data={d} /> },
-  { key: "top-songs", background: "#4f46e5", tone: "light", render: (d) => <TopSongsSlide data={d} /> },
-  { key: "top-albums", background: "#e11d48", tone: "light", render: (d) => <TopAlbumsSlide data={d} /> },
-  { key: "archetype", background: "#ea580c", tone: "light", render: (d) => <ArchetypeSlide data={d} /> },
+  { key: "intro", background: "#7c3aed", tone: "light", render: (d, own) => <IntroSlide data={d} isOwn={own} /> },
+  { key: "listens", background: "#db2777", tone: "light", render: (d, own) => <ListensSlide data={d} isOwn={own} /> },
+  { key: "top-artist", background: "#0891b2", tone: "light", render: (d, own) => <TopArtistSlide data={d} isOwn={own} /> },
+  { key: "top-artists", background: "#059669", tone: "light", render: (d, own) => <TopArtistsSlide data={d} isOwn={own} /> },
+  { key: "song-of-year", background: "#d97706", tone: "dark", render: (d, own) => <SongOfYearSlide data={d} isOwn={own} /> },
+  { key: "top-songs", background: "#4f46e5", tone: "light", render: (d, own) => <TopSongsSlide data={d} isOwn={own} /> },
+  { key: "top-albums", background: "#e11d48", tone: "light", render: (d, own) => <TopAlbumsSlide data={d} isOwn={own} /> },
+  { key: "archetype", background: "#ea580c", tone: "light", render: (d, own) => <ArchetypeSlide data={d} isOwn={own} /> },
   {
     key: "fingerprint",
     background: "radial-gradient(120% 85% at 50% 22%, #2a1250 0%, #0c0718 72%)",
     tone: "light",
-    render: (d) => <FingerprintSlide data={d} />,
+    render: (d, own) => <FingerprintSlide data={d} isOwn={own} />,
   },
   {
     key: "share",
@@ -71,7 +71,22 @@ function prefersReducedMotion(): boolean {
   );
 }
 
-export function RewoundStory({ data }: { data: RewoundData }) {
+export function RewoundStory({
+  data,
+  isOwn = true,
+  embedded = false,
+}: {
+  data: RewoundData;
+  /** Flips first/second-person copy ("your") to the subject's name /
+   *  "their" when the viewer isn't the listener. */
+  isOwn?: boolean;
+  /** When embedded in a scrolling page (the Year in Music tab) rather
+   *  than filling the viewport on the dedicated Rewound route, give the
+   *  phone stage a fixed height tall enough that no slide scrolls inside
+   *  its own frame — the page scrolls instead. The standalone route
+   *  keeps the viewport-relative height. */
+  embedded?: boolean;
+}) {
   const trackRef = useRef<HTMLDivElement | null>(null);
   const [current, setCurrent] = useState(0);
   const rafRef = useRef(0);
@@ -141,7 +156,9 @@ export function RewoundStory({ data }: { data: RewoundData }) {
       <section
         aria-label={`${data.name}'s ${data.year} Rewound`}
         aria-roledescription="story"
-        className="relative aspect-[9/19] h-[min(80dvh,860px)] max-h-[860px] w-full max-w-[430px] overflow-hidden rounded-[28px] bg-black shadow-2xl ring-1 ring-white/10"
+        className={`relative aspect-[9/19] w-full max-w-[430px] overflow-hidden rounded-[28px] bg-black shadow-2xl ring-1 ring-white/10 ${
+          embedded ? "h-[760px]" : "h-[min(80dvh,860px)] max-h-[860px]"
+        }`}
       >
         {/* Story progress bars */}
         <div
@@ -205,9 +222,9 @@ export function RewoundStory({ data }: { data: RewoundData }) {
                 </div>
               )}
               {s.key === "share" ? (
-                <RewoundShareCard data={data} onRestart={() => go(0)} />
+                <RewoundShareCard data={data} onRestart={() => go(0)} isOwn={isOwn} />
               ) : (
-                s.render(data)
+                s.render(data, isOwn)
               )}
             </div>
           ))}

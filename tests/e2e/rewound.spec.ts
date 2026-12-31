@@ -162,28 +162,36 @@ test("rewound: page head carries og:image, og:title, twitter:card", async ({
   expect(metaContent(html, "twitter:card")).toBe("summary_large_image");
 });
 
-test("rewound: user profile links to the current-year Rewound", async ({
+test("rewound: user profile links to the Year in Music tab", async ({
   page,
 }) => {
-  const year = latestValidRewoundYear();
   await visit(page, `/user/${STABLE_LB_USER}`);
-  const link = page.locator(
-    `a[href="/user/${STABLE_LB_USER}/rewound/${year}"]`,
-  );
+  const link = page.locator(`a[href="/user/${STABLE_LB_USER}/year-in-music"]`);
   await expect(link.first()).toBeVisible();
 });
 
-test("rewound: the Stats tab links to the current-year Rewound", async ({
+test("rewound: the Year in Music tab embeds the story and shares the standalone page", async ({
   page,
 }) => {
   const year = latestValidRewoundYear();
-  await visit(page, `/user/${STABLE_LB_USER}/stats`);
-  const link = page.locator(
-    `a[href="/user/${STABLE_LB_USER}/rewound/${year}"]`,
+  await visit(page, `/user/${STABLE_LB_USER}/year-in-music`);
+  // The year picker renders with or without story data.
+  await expect(
+    page.locator(`a[href="/user/${STABLE_LB_USER}/year-in-music/${year}"]`),
+  ).toBeVisible();
+  const slides = page.locator("[data-rewound-slide]");
+  test.skip(
+    (await slides.count()) === 0,
+    "No Rewound this run — upstream unavailable",
   );
-  // Both the shared header pill and the in-content Stats banner point
-  // here; asserting ≥1 visible link covers the Stats-tab entry point.
-  await expect(link.first()).toBeVisible();
+  await expect(slides).toHaveCount(10);
+  // The share card sits off-screen on the last slide, so assert the link
+  // exists rather than that it's visible.
+  await expect(
+    page.locator(
+      `[data-rewound-slide="share"] a[href="/user/${STABLE_LB_USER}/rewound/${year}"]`,
+    ),
+  ).toHaveCount(1);
 });
 
 test("rewound: page and card carry an edge CDN-Cache-Control (s-maxage)", async ({
