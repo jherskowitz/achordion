@@ -2,6 +2,7 @@ import "server-only";
 
 import { cache } from "react";
 import { z } from "zod";
+import { fetchJsonCached, type JsonResponse } from "@/lib/fetch-json-cached";
 import { recordMbRateLimit } from "@/lib/mb-rate-limit-metric";
 
 const MB_BASE = "https://musicbrainz.org/ws/2";
@@ -135,9 +136,9 @@ async function mbFetch<T>(
   return queue(async () => {
     const sep = path.includes("?") ? "&" : "?";
     const url = `${MB_BASE}${path}${sep}fmt=json`;
-    const doFetch = async (): Promise<Response> => {
+    const doFetch = async (): Promise<JsonResponse> => {
       try {
-        return await fetch(url, {
+        return await fetchJsonCached(url, {
           headers: { "User-Agent": USER_AGENT, Accept: "application/json" },
           signal: AbortSignal.timeout(MB_FETCH_TIMEOUT_MS),
           next: {

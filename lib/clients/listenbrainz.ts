@@ -1,4 +1,5 @@
 import "server-only";
+import { fetchJsonCached, type JsonResponse } from "@/lib/fetch-json-cached";
 import { fetchWithTimeout } from "@/lib/fetch-timeout";
 
 import { z } from "zod";
@@ -79,12 +80,11 @@ async function lbFetch<T>(
     Accept: "application/json",
   };
   if (opts.token) headers.Authorization = `Token ${opts.token}`;
-  let res: Response;
+  let res: JsonResponse;
   try {
-    res = await fetchWithTimeout(url, {
+    res = await fetchJsonCached(url, {
       headers,
       signal: AbortSignal.timeout(LB_FETCH_TIMEOUT_MS),
-      cache: noStore ? "no-store" : undefined,
       next: noStore
         ? undefined
         : {
@@ -124,6 +124,9 @@ async function lbFetch<T>(
     }
     throw new ListenBrainzError(res.status, `LB ${res.status}: ${body.slice(0, 200)}`);
   }
+
+  // "No stats" has no body to parse; callers check for this status.
+  if (res.status === 204) throw new ListenBrainzError(204, `LB 204: ${path}`);
 
   const json = await res.json();
   return schema.parse(json);
@@ -983,7 +986,7 @@ export async function getRecordingMetadata(
         // the plus survives.
         const mbids = encodeURIComponent(chunk.join(","));
         const url = `${LB_BASE}/metadata/recording/?recording_mbids=${mbids}&inc=artist+release`;
-        const res = await fetchWithTimeout(url, {
+        const res = await fetchJsonCached(url, {
           headers: {
             "User-Agent": USER_AGENT,
             Accept: "application/json",
@@ -1638,7 +1641,7 @@ async function fetchPopularityBatch(
         : "artist_mbids";
   const idKey = `${kind === "release-group" ? "release_group" : kind}_mbid`;
   try {
-    const res = await fetchWithTimeout(`${LB_BASE}/popularity/${kind}`, {
+    const res = await fetchJsonCached(`${LB_BASE}/popularity/${kind}`, {
       method: "POST",
       headers: {
         "User-Agent": USER_AGENT,
@@ -1687,7 +1690,7 @@ export async function getRecordingPopularity(
 ): Promise<RecordingPopularity | null> {
   try {
     const url = `${LB_BASE}/popularity/recording`;
-    const res = await fetchWithTimeout(url, {
+    const res = await fetchJsonCached(url, {
       method: "POST",
       headers: {
         "User-Agent": USER_AGENT,
@@ -1976,7 +1979,7 @@ export async function tryGetLbRadio(
   const normalized = normalizeRadioPrompt(prompt);
   const params = new URLSearchParams({ prompt: normalized, mode });
   try {
-    const res = await fetchWithTimeout(`${LB_BASE}/explore/lb-radio?${params}`, {
+    const res = await fetchJsonCached(`${LB_BASE}/explore/lb-radio?${params}`, {
       headers: {
         Authorization: `Token ${token}`,
         "User-Agent": USER_AGENT,
@@ -2228,7 +2231,7 @@ export async function getSimilarArtists(
   limit = 12,
 ): Promise<SimilarArtist[]> {
   try {
-    const res = await fetchWithTimeout(`${LB_LABS_BASE}/similar-artists/json`, {
+    const res = await fetchJsonCached(`${LB_LABS_BASE}/similar-artists/json`, {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
