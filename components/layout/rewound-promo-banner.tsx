@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { X } from "lucide-react";
 import { useSession } from "next-auth/react";
-import { rewoundYears } from "@/lib/rewound-years";
+import { featuredRewoundYear } from "@/lib/rewound-years";
 
 /**
  * Site-wide nudge pointing signed-in viewers at the Year in Music page,
@@ -36,7 +36,7 @@ import { rewoundYears } from "@/lib/rewound-years";
 export function RewoundPromoBanner() {
   const { status, data: session } = useSession();
   const username = session?.user?.mbUsername;
-  const year = rewoundYears()[0];
+  const year = featuredRewoundYear();
   const storageKey = `achordion.rewound-promo-dismissed.${year}`;
 
   // Default hidden (dismissed) until the mount effect confirms the
@@ -83,7 +83,7 @@ export function RewoundPromoBanner() {
         </span>
         <p className="min-w-0 flex-1">
           Your <span className="font-semibold">{year} Rewound</span> is
-          ready — a shareable recap of your listening year so far.
+          ready — a shareable recap of your listening year.
         </p>
         <Link
           href={`/explore/year-in-music?year=${year}`}

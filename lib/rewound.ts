@@ -1,10 +1,10 @@
 import "server-only";
 
 import {
-  getListeningActivity,
-  getUserTopArtists,
-  getUserTopRecordings,
-  getUserTopReleaseGroups,
+  getListeningActivityForYear,
+  getUserTopArtistsForYear,
+  getUserTopRecordingsForYear,
+  getUserTopReleaseGroupsForYear,
 } from "@/lib/clients/listenbrainz";
 import { getListenerArchetypes } from "@/lib/listener-archetypes";
 import { getListenerFingerprint } from "@/lib/listener-fingerprint";
@@ -19,9 +19,9 @@ import {
 export type { RewoundData } from "@/lib/rewound-core";
 
 /**
- * Composes live ListenBrainz `this_year` stats + listener archetype +
- * the genre fingerprint into one Rewound payload for the in-progress
- * calendar year. Returns null only for a GENUINE empty year; throws
+ * Composes ListenBrainz year stats + listener archetype +
+ * the genre fingerprint into one Rewound payload for the current or
+ * previous calendar year (see `rewound-years.ts`). Returns null only for a GENUINE empty year; throws
  * `RewoundUnavailableError` when nothing shows data and a presence
  * fetch failed. Archetype + fingerprint are decorative (fail open).
  */
@@ -31,14 +31,14 @@ export async function getRewound(
 ): Promise<RewoundData | null> {
   const [artists, recordings, releaseGroups, activity, archetypes, fingerprint] =
     await Promise.all([
-      settle(getUserTopArtists(name, "this_year", 5)),
-      settle(getUserTopRecordings(name, "this_year", 5)),
-      settle(getUserTopReleaseGroups(name, "this_year", 5)),
-      settle(getListeningActivity(name, "this_year")),
+      settle(getUserTopArtistsForYear(name, year, 5)),
+      settle(getUserTopRecordingsForYear(name, year, 5)),
+      settle(getUserTopReleaseGroupsForYear(name, year, 5)),
+      settle(getListeningActivityForYear(name, year)),
       // Decorative: fail open to empty/null, never gate or 500 the page.
       getListenerArchetypes(name).catch(() => []),
       // Same glyph as the profile fingerprint, scoped to this year.
-      getListenerFingerprint(name, "this_year").catch(() => null),
+      getListenerFingerprint(name, year).catch(() => null),
     ]);
   const failed: PresenceSource[] = [];
   if (!artists.ok) failed.push("artists");

@@ -4,6 +4,7 @@ import { PageShell } from "@/components/achordion/page-shell";
 import { EmptyState } from "@/components/achordion/empty-state";
 import { Button } from "@/components/ui/button";
 import { YearInMusicView } from "@/components/achordion/year-in-music/view";
+import { featuredRewoundYear } from "@/lib/rewound-years";
 import { yimYears } from "@/lib/yim-years";
 
 import { sectionMetadata } from "@/lib/section-og";
@@ -23,7 +24,7 @@ export default async function ExploreYearInMusicPage({ searchParams }: PageParam
   const year =
     Number.isFinite(requested) && years.includes(requested)
       ? requested
-      : years[0];
+      : featuredRewoundYear();
 
   if (!username) {
     return (

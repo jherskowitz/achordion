@@ -1,11 +1,12 @@
 import { test, expect, type Page } from "@playwright/test";
 import { STABLE_LB_USER, visit } from "./_helpers";
+import { featuredRewoundYear } from "../../lib/rewound-years";
 
 /**
  * Rewound story smoke. The per-user recap at
  * `/user/<name>/rewound/<year>` is driven by ListenBrainz data, so
- * the happy-path test targets the CURRENT calendar year (live
- * `this_year` stats; computed, never hardcoded) for a stable LB user.
+ * the happy-path test targets the featured year (computed, never
+ * hardcoded) for a stable LB user.
  *
  * Year validation lives entirely on the server: a non-numeric or
  * out-of-range year `notFound()`s before any upstream call, so those
@@ -17,9 +18,9 @@ import { STABLE_LB_USER, visit } from "./_helpers";
  * absence of any story slide, not the status code.
  */
 
-/** The only valid Rewound year is the current calendar year. */
+/** In January the current year has too few listens to test against. */
 function latestValidRewoundYear(): number {
-  return new Date().getFullYear();
+  return featuredRewoundYear();
 }
 
 /** Read a meta tag's content regardless of attribute order. */

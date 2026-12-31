@@ -1,7 +1,10 @@
 import "server-only";
 
 import { unstable_cache } from "next/cache";
-import { getUserTopArtists } from "@/lib/clients/listenbrainz";
+import {
+  getUserTopArtists,
+  getUserTopArtistsForYear,
+} from "@/lib/clients/listenbrainz";
 import type { StatRange } from "@/lib/types/stat-range";
 import {
   backfillArtistGenres,
@@ -135,11 +138,11 @@ function paletteColorFromArtistIdentity(
 
 async function computeFingerprint(
   name: string,
-  range: StatRange,
+  range: StatRange | number,
 ): Promise<ListenerFingerprint | null> {
   // All-time top is the most stable surface and the default for the
   // profile glyph; week / month rotate too quickly to give it a
-  // recognisable identity. Rewound passes `this_year` for a year-
+  // recognisable identity. Rewound passes a calendar year for a year-
   // scoped print of the same glyph.
   //
   // Deliberately NOT caught here: `getUserTopArtists` already maps a
@@ -151,7 +154,10 @@ async function computeFingerprint(
   // glyph empty long after LB recovered (same bug class the Rewound
   // page's throw-instead-of-404 fixed). `getListenerFingerprint`
   // catches the propagated throw and fails open for that one render.
-  const artists = await getUserTopArtists(name, range, SEGMENT_COUNT);
+  const artists =
+    typeof range === "number"
+      ? await getUserTopArtistsForYear(name, range, SEGMENT_COUNT)
+      : await getUserTopArtists(name, range, SEGMENT_COUNT);
   if (artists.length < 6) return null;
 
   const counts = artists.map((a) => a.listen_count);
@@ -248,7 +254,7 @@ async function computeFingerprint(
 
 export async function getListenerFingerprint(
   name: string,
-  range: StatRange = "all_time",
+  range: StatRange | number = "all_time",
 ): Promise<ListenerFingerprint | null> {
   if (!name) return null;
   // `v8` suffix bumps the cache slot — `topGenres` now holds specific
@@ -264,7 +270,7 @@ export async function getListenerFingerprint(
   //   v7 → v8  topGenres = specific sub-genres, not broad buckets
   const cached = unstable_cache(
     () => computeFingerprint(name, range),
-    ["listener-fingerprint-v8", name.toLowerCase(), range],
+    ["listener-fingerprint-v8", name.toLowerCase(), String(range)],
     {
       revalidate: 86400,
       tags: [`listener-fingerprint:${name.toLowerCase()}`],

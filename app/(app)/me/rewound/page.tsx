@@ -1,10 +1,10 @@
 import { redirect } from "next/navigation";
 import { auth } from "@/auth";
-import { rewoundYears } from "@/lib/rewound-years";
+import { featuredRewoundYear } from "@/lib/rewound-years";
 
 /**
- * Self-redirect to the signed-in viewer's OWN Rewound for the current
- * year. Exists so a single static URL — `/me/rewound` — can be used
+ * Self-redirect to the signed-in viewer's OWN Rewound for the
+ * featured year. Exists so a single static URL — `/me/rewound` — can be used
  * anywhere a per-user link isn't possible, notably the admin-published
  * site-wide announcement banner (whose `cta.url` is one URL shared by
  * every viewer). Mirrors the `/me` landing-pad convention.
@@ -22,6 +22,6 @@ export default async function MyRewoundRedirectPage() {
     redirect("/login");
   }
   redirect(
-    `/user/${encodeURIComponent(session.user.mbUsername)}/rewound/${rewoundYears()[0]}`,
+    `/user/${encodeURIComponent(session.user.mbUsername)}/rewound/${featuredRewoundYear()}`,
   );
 }

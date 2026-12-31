@@ -29,7 +29,7 @@ export async function generateMetadata({
 export default async function RewoundPage({ params }: PageProps) {
   const { name, year } = await params;
   const yearNum = Number(year);
-  // Only the current (in-progress) calendar year is valid; anything
+  // Only the current and previous calendar years are valid; anything
   // else is a 404.
   if (!isValidRewoundYear(yearNum)) notFound();
 

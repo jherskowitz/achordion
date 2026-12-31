@@ -32,10 +32,9 @@ import { isValidRewoundYear } from "@/lib/rewound-years";
  * ("your" vs "<name>'s"), and `hrefFor` lets each host route the year
  * picker within its own URL space.
  *
- * The in-progress (current) year has no official ListenBrainz YIM yet —
- * it's computed ~Feb of the following year — so that year is served by
- * Achordion's own Rewound recap (live `this_year` stats). Prior years
- * render ListenBrainz's YIM.
+ * A year has no official ListenBrainz YIM until some time after it ends,
+ * so until then it's served by Achordion's own Rewound recap. Earlier
+ * years render ListenBrainz's YIM.
  */
 export async function YearInMusicView({
   username,
@@ -64,13 +63,10 @@ export async function YearInMusicView({
     </div>
   );
 
-  // The in-progress (current) year has no official ListenBrainz Year in
-  // Music yet — it's computed ~Feb of the following year — so embed
-  // Achordion's own Rewound recap (live `this_year` stats) inline. Prior
-  // years fall through to the ListenBrainz YIM below. `getRewound` throws
-  // `RewoundUnavailableError` on a degraded upstream (→ error boundary,
-  // not a CDN-cached soft-404); a genuinely empty year returns null.
-  if (isValidRewoundYear(year)) {
+  // The current year has no official recap yet, so embed Rewound.
+  // `getRewound` throws `RewoundUnavailableError` on a degraded upstream
+  // (→ error boundary); a genuinely empty year returns null.
+  if (year === new Date().getFullYear()) {
     const rewound = await getRewound(username, year);
     return (
       <>
@@ -99,6 +95,22 @@ export async function YearInMusicView({
   const data = await getYearInMusic(username, year);
 
   if (!data) {
+    // Last year's recap may not be published yet: keep showing Rewound.
+    const rewound = isValidRewoundYear(year)
+      ? await getRewound(username, year).catch(() => null)
+      : null;
+    if (rewound) {
+      return (
+        <>
+          {topBar}
+          <p className="text-muted-foreground mx-auto mb-4 max-w-2xl text-center text-sm">
+            Here&rsquo;s {possessive} {year} Rewound. The full ListenBrainz
+            recap will show up here once it&rsquo;s published.
+          </p>
+          <RewoundStory data={rewound} isOwn={isOwn} embedded />
+        </>
+      );
+    }
     return (
       <>
         {topBar}

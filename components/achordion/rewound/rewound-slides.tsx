@@ -161,7 +161,7 @@ export function IntroSlide({
         >
           {data.name}
         </Link>{" "}
-        played this year — pulled from {isOwn ? "your" : "their"} ListenBrainz
+        played in {data.year} — pulled from {isOwn ? "your" : "their"} ListenBrainz
         history.
       </p>
       <p className="absolute right-0 bottom-10 left-0 text-center text-[13px] opacity-85">
@@ -186,7 +186,7 @@ export function ListensSlide({
         {data.totalListens.toLocaleString("en-US")}
       </div>
       <p className="text-[15px] leading-relaxed opacity-85">
-        <b>times</b> this year — roughly <b>{hours.toLocaleString("en-US")} hours</b>{" "}
+        <b>times</b> in {data.year} — roughly <b>{hours.toLocaleString("en-US")} hours</b>{" "}
         of music.
       </p>
     </>
@@ -218,11 +218,11 @@ export function TopArtistSlide({
           <p className="text-[15px] leading-relaxed opacity-85">
             <b>{top.plays.toLocaleString("en-US")} plays</b> —{" "}
             {isOwn ? "you" : "they"} spent more time here than with any other
-            artist this year.
+            artist in {data.year}.
           </p>
         </>
       ) : (
-        <p className="text-[15px] opacity-85">Not enough listens this year.</p>
+        <p className="text-[15px] opacity-85">Not enough listens in {data.year}.</p>
       )}
     </>
   );
@@ -288,7 +288,7 @@ export function SongOfYearSlide({
         </>
       ) : (
         <p className="text-[15px] opacity-85">
-          Not enough track data to crown a song this year.
+          Not enough track data to crown a song in {data.year}.
         </p>
       )}
     </>
@@ -418,7 +418,7 @@ export function FingerprintSlide({
             {brightest ? (
               <>
                 {" "}
-                {isOwn ? "Your" : "Their"} biggest this year:{" "}
+                {isOwn ? "Your" : "Their"} biggest in {data.year}:{" "}
                 <Link
                   href={artistHref({ name: brightest.name })}
                   prefetch={false}
@@ -433,7 +433,7 @@ export function FingerprintSlide({
         </>
       ) : (
         <p className="max-w-[300px] text-[15px] leading-relaxed opacity-85">
-          Not enough listening this year to draw {isOwn ? "your" : "their"}{" "}
+          Not enough listening in {data.year} to draw {isOwn ? "your" : "their"}{" "}
           fingerprint.
         </p>
       )}

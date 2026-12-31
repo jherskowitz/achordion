@@ -35,6 +35,8 @@ const ENTRIES: ChangelogEntry[] = [
       "Year in Music under Explore now includes 2026 too, with your own Rewound embedded and the year picker moved to the top of the page.",
       "Someone else's Rewound now reads like it's about them (“their most-played track”) instead of talking to you as if it were yours.",
       "The Rewound buttons in the profile header and on the Stats tab are gone, since Rewound now lives in the Year in Music tab.",
+      "Fixed the listen count in Rewound, which was adding in listens from the year before.",
+      "Your 2026 Rewound, and any links you've shared to it, will keep working through 2027.",
     ],
   },
   {
